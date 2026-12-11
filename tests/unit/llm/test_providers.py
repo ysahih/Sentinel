@@ -9,12 +9,13 @@ from app.core.config import Settings
 from app.llm.base import LLMError, Message, ProviderError, RateLimitedError
 from app.llm.factory import build_providers
 from app.llm.fake import HashEmbedding, ScriptedChat
+from app.llm.http import JsonHttpClient
 from app.llm.limits import RequestQueue, with_retries
-from app.llm.ollama import OllamaChat, OllamaClient, OllamaEmbedding
+from app.llm.ollama import OllamaChat, OllamaEmbedding
 
 
-def _client(handler: httpx.MockTransport) -> OllamaClient:
-    return OllamaClient("http://ollama", transport=handler)
+def _client(handler: httpx.MockTransport) -> JsonHttpClient:
+    return JsonHttpClient("http://ollama", transport=handler)
 
 
 async def _no_sleep(_: float) -> None:
