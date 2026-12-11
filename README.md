@@ -31,6 +31,21 @@ make migrate
 uv run uvicorn app.main:create_app --factory --reload
 ```
 
+## Agent
+
+Each pack exposes its own tools plus three core ones (`search_documents`, `get_document`, `create_alert`). Write tools pause the run until a human approves them.
+
+```bash
+curl -X POST localhost:8000/packs/it-ops/agent/runs -H 'content-type: application/json' \
+  -d '{"task": "Compare incident PM-2026-034 with runbook RB-001 and raise an alert if steps were missed", "wait": true}'
+# -> status "awaiting_approval" with the proposed create_alert call
+curl -X POST localhost:8000/agent/runs/<id>/approval -H 'content-type: application/json' \
+  -d '{"approved": true, "wait": true}'
+curl localhost:8000/agent/runs/<id>   # steps, tool calls, tokens, latency, cost (always 0)
+```
+
+Design notes: [ADR 0003](docs/adr/0003-langgraph-agent.md).
+
 ## Quality checks
 
 ```bash
