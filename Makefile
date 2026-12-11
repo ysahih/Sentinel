@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test test-unit cov up down migrate
+.PHONY: install lint format typecheck test test-unit cov up down migrate corpus
 
 install:
 	uv sync
@@ -32,3 +32,6 @@ down:
 
 migrate:
 	uv run alembic upgrade head
+
+corpus:
+	uv run python scripts/render_corpus.py
