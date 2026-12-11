@@ -46,6 +46,27 @@ curl localhost:8000/agent/runs/<id>   # steps, tool calls, tokens, latency, cost
 
 Design notes: [ADR 0003](docs/adr/0003-langgraph-agent.md).
 
+## MCP server
+
+The same tools are available to MCP clients, named `<pack>__<tool>` (for example `it-ops__check_slo_breach`). Each pack also gets `<pack>__ask` (a grounded answer with verified citations) and `<pack>__run_agent`, and there is a global `get_agent_run`. Documents are exposed as `sentinel://<pack>/documents/<id>` resources.
+
+Write tools are not exposed directly. They run only inside agent runs, and a human approves them in Sentinel.
+
+- **stdio**: `uv run python -m app.mcp`. Example client config:
+
+  ```json
+  {
+    "mcpServers": {
+      "sentinel": {
+        "command": "uv",
+        "args": ["--directory", "/path/to/Sentinel", "run", "python", "-m", "app.mcp"]
+      }
+    }
+  }
+  ```
+
+- **Streamable HTTP**: `http://localhost:8000/mcp`, served by the API. It runs stateless with JSON responses and DNS-rebinding protection; allowed hosts are set with `SENTINEL_MCP_ALLOWED_HOSTS`.
+
 ## Quality checks
 
 ```bash

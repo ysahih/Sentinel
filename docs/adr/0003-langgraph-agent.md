@@ -23,6 +23,10 @@ Ingestion and retrieval stay plain Python (ADR 0001). LangGraph is used for what
 
 The trace is written by a `StepRecorder` (one row per step in `agent_steps`, with token and latency totals on `agent_runs`). It is independent of LangGraph's checkpoints, which hold resumable state, not an audit log.
 
+### Write tools and MCP
+
+The MCP server (M6) exposes read tools only. An MCP client could confirm a write through elicitation, but the confirming party may itself be a model, and the approval would not appear in Sentinel's trace. Write actions therefore stay inside agent runs: MCP clients can start a run (`<pack>__run_agent`) and read it back, but approval always goes through Sentinel's API.
+
 ## Alternatives considered
 
 - **Hand-written loop**: simple, but approval pauses across restarts would need custom state persistence and resume logic. LangGraph's checkpointer and `interrupt` provide this.
