@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -7,10 +8,18 @@ from httpx import ASGITransport, AsyncClient
 from app.core.config import Settings
 from app.main import create_app
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+PACKS_DIR = REPO_ROOT / "packs"
+FIXTURE_PACKS_DIR = REPO_ROOT / "tests" / "fixtures" / "packs"
+
 
 @pytest.fixture
 def settings() -> Settings:
-    return Settings(env="test", database_url="postgresql+asyncpg://u:p@127.0.0.1:1/none")
+    return Settings(
+        env="test",
+        database_url="postgresql+asyncpg://u:p@127.0.0.1:1/none",
+        packs_dirs=[PACKS_DIR],
+    )
 
 
 @pytest.fixture
