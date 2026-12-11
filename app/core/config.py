@@ -46,6 +46,14 @@ class Settings(BaseSettings):
     agent_run_timeout_s: float = Field(default=1200.0, gt=0)
     agent_checkpointer: Literal["postgres", "memory"] = "postgres"
 
+    mcp_http_enabled: bool = True
+    mcp_allowed_hosts: list[str] = Field(
+        default_factory=lambda: ["127.0.0.1", "127.0.0.1:*", "localhost", "localhost:*", "[::1]:*"]
+    )
+    mcp_allowed_origins: list[str] = Field(
+        default_factory=lambda: ["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"]
+    )
+
 
 @lru_cache
 def get_settings() -> Settings:
