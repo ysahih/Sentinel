@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator, Iterator
 
 import pytest
@@ -9,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from testcontainers.community.postgres import PostgresContainer
 
+from app.agent.checkpoint import open_checkpointer
 from app.core.config import Settings
 from app.main import create_app
 from tests.conftest import FIXTURE_PACKS_DIR, PACKS_DIR
@@ -27,14 +29,21 @@ def postgres_url() -> Iterator[str]:
     with PostgresContainer("pgvector/pgvector:pg16", driver="asyncpg") as pg:
         url = pg.get_connection_url()
         command.upgrade(alembic_config(url), "head")
+        asyncio.run(_create_checkpoint_tables(url))
         yield url
+
+
+async def _create_checkpoint_tables(url: str) -> None:
+    """Up front, because the checkpointer's concurrent index build waits for open transactions."""
+    async with open_checkpointer(Settings(database_url=url, agent_checkpointer="postgres")):
+        pass
 
 
 @pytest.fixture
 async def db_session(postgres_url: str) -> AsyncIterator[AsyncSession]:
     engine = create_async_engine(postgres_url)
     async with engine.begin() as conn:
-        await conn.execute(text("TRUNCATE documents CASCADE"))
+        await conn.execute(text("TRUNCATE documents, agent_runs, alerts CASCADE"))
     async with async_sessionmaker(engine, expire_on_commit=False)() as session:
         yield session
     await engine.dispose()
