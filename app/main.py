@@ -4,11 +4,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app import __version__
-from app.api import health
+from app.agent.tools import CORE_TOOL_NAMES
+from app.api import health, packs
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.db.session import create_engine, create_sessionmaker
+from app.packs.registry import PackRegistry
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -26,6 +28,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Sentinel", version=__version__, lifespan=lifespan)
     app.state.settings = settings
+    app.state.packs = PackRegistry.discover(settings.packs_dirs, CORE_TOOL_NAMES)
     register_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(packs.router)
     return app

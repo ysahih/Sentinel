@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field
@@ -15,6 +16,7 @@ class Settings(BaseSettings):
         repr=False,
     )
     db_pool_size: int = 5
+    packs_dirs: list[Path] = Field(default_factory=lambda: [Path("packs")])
 
 
 @lru_cache
