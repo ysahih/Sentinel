@@ -20,6 +20,9 @@ services:
     environment:
       SENTINEL_ENV: dev
       SENTINEL_DATABASE_URL: postgresql+asyncpg://sentinel:sentinel@db:5432/sentinel
+      SENTINEL_OLLAMA_URL: ${SENTINEL_OLLAMA_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "${SENTINEL_API_PORT:-8000}:8000"
     depends_on:

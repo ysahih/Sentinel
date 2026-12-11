@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test test-unit cov up down migrate corpus
+.PHONY: install lint format typecheck test test-unit cov up down migrate corpus seed
 
 install:
 	uv sync
@@ -35,3 +35,6 @@ migrate:
 
 corpus:
 	uv run python scripts/render_corpus.py
+
+seed:
+	uv run python -m app.cli ingest-samples
