@@ -38,7 +38,6 @@ packages = ["app"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["app/db/migrations/versions"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "N", "S", "SIM", "RUF", "ASYNC", "PT", "TID"]
