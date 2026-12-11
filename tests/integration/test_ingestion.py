@@ -5,9 +5,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.errors import ValidationFailedError
+from app.core.errors import ProviderUnavailableError, ValidationFailedError
 from app.db.models import Chunk, Document, DocumentFile
-from app.ingestion.pipeline import Ingestor, ProviderUnavailableError
+from app.ingestion.pipeline import Ingestor
 from app.llm.base import ProviderError
 from app.llm.fake import HashEmbedding, ScriptedChat
 from app.packs.loader import Pack, load_pack
