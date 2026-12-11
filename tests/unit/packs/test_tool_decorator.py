@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from typing import Annotated, Any
 
 import pytest
@@ -21,11 +22,11 @@ async def lookup(
 
     This second paragraph is not part of the summary.
     """
-    return {"pack": ctx.pack, "query": query, "limit": limit}
+    return {"pack": ctx.pack.name, "query": query, "limit": limit}
 
 
 def _ctx() -> ToolContext:
-    return ToolContext(pack="p", session=None)  # type: ignore[arg-type]
+    return ToolContext(pack=SimpleNamespace(name="p"), session=None)  # type: ignore[arg-type]
 
 
 def test_spec_built_from_signature_and_docstring() -> None:

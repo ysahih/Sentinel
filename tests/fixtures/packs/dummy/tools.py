@@ -15,7 +15,7 @@ async def echo_topic(
 
     Extra detail that is not part of the summary.
     """
-    return NoteFields(topic=f"{ctx.pack}:{topic * times}", priority=times)
+    return NoteFields(topic=f"{ctx.pack.name}:{topic * times}", priority=times)
 
 
 @tool(name="flag_note", write=True)

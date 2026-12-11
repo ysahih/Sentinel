@@ -19,6 +19,7 @@ def settings() -> Settings:
         env="test",
         database_url="postgresql+asyncpg://u:p@127.0.0.1:1/none",
         packs_dirs=[PACKS_DIR],
+        agent_checkpointer="memory",
     )
 
 

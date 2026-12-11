@@ -71,6 +71,6 @@ async def test_dropin_pack_is_discovered_served_and_runnable(dropin_client: Asyn
     )
 
     pack = dropin_client.app_state.packs.get("dummy")  # type: ignore[attr-defined]
-    ctx = ToolContext(pack="dummy", session=None)  # type: ignore[arg-type]
+    ctx = ToolContext(pack=pack, session=None)  # type: ignore[arg-type]
     result = await pack.tools["echo_topic"].invoke(ctx, {"topic": "ab", "times": 2})
     assert result.model_dump() == {"topic": "dummy:abab", "priority": 2}
