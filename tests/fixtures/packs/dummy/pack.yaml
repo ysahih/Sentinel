@@ -1,0 +1,22 @@
+name: dummy
+version: 0.0.1
+title: Dummy
+description: Minimal pack used to prove packs plug in without core changes.
+languages: [en]
+document_types:
+  - name: note
+    description: A short free-text note.
+extraction:
+  schema: schemas:NoteFields
+  applies_to: [note]
+filters: [topic]
+alerts:
+  - id: urgent-note
+    type: threshold
+    field: priority
+    min: 3
+    severity: high
+    message: "Urgent note about {topic}"
+prompts:
+  system: prompts/system.md
+tools: tools
