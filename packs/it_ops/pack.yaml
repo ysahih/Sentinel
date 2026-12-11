@@ -1,0 +1,37 @@
+name: it-ops
+version: 0.1.0
+title: IT Operations
+description: >
+  Runbooks, incident postmortems, SLO and on-call policies and architecture notes for a
+  fictional e-commerce platform. Answers operational questions and checks incidents
+  against runbooks and SLOs.
+languages: [en, fr]
+document_types:
+  - name: runbook
+    description: Step-by-step operational procedure for a known failure mode.
+  - name: postmortem
+    description: Blameless review of a production incident with timeline and action items.
+  - name: policy
+    description: SLO, error-budget, severity and on-call rules.
+  - name: architecture
+    description: System design and dependency description.
+extraction:
+  schema: schemas:IncidentRecord
+  applies_to: [postmortem]
+filters: [service, severity, root_cause_category]
+alerts:
+  - id: high-severity-incident
+    type: match
+    field: severity
+    values: [SEV1, SEV2]
+    severity: high
+    message: "{severity} incident {incident_id} on {service}"
+  - id: recurring-root-cause
+    type: recurrence
+    field: root_cause_category
+    window_days: 90
+    severity: medium
+    message: "Root cause '{root_cause_category}' recurred within 90 days ({incident_id})"
+prompts:
+  system: prompts/system.md
+  extraction: prompts/extraction.md
