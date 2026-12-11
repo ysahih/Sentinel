@@ -1,25 +1,24 @@
-import logging
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI
-from sqlalchemy.exc import SQLAlchemyError
+from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+from mcp.server.transport_security import TransportSecuritySettings
+from starlette.routing import Route
+from starlette.types import Receive, Scope, Send
 
 from app import __version__
-from app.agent.checkpoint import open_checkpointer
-from app.agent.runner import AgentRunner
 from app.agent.tools import CORE_TOOL_NAMES
 from app.api import agent, chat, documents, health, packs
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
-from app.db.session import create_engine, create_sessionmaker
-from app.llm.factory import Providers, build_providers
+from app.llm.factory import Providers
+from app.mcp.server import build_server, fixed_lifespan
 from app.packs.registry import PackRegistry
 from app.retrieval.rerank import CrossEncoderReranker
 from app.retrieval.search import Reranker
-
-logger = logging.getLogger(__name__)
+from app.runtime import Runtime, open_runtime
 
 
 def create_app(
@@ -32,26 +31,22 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        engine = create_engine(settings)
-        app.state.sessionmaker = create_sessionmaker(engine)
-        app.state.providers = providers or build_providers(settings)
         async with AsyncExitStack() as stack:
-            if providers is None:
-                stack.push_async_callback(app.state.providers.aclose)
-            stack.push_async_callback(engine.dispose)
-            runner = AgentRunner(
-                sessionmaker=app.state.sessionmaker,
-                registry=app.state.packs,
-                providers=app.state.providers,
-                settings=settings,
-                checkpointer=await stack.enter_async_context(open_checkpointer(settings)),
+            runtime = await stack.enter_async_context(
+                open_runtime(
+                    settings,
+                    app.state.packs,
+                    providers=providers,
+                    reranker=app.state.reranker if settings.rerank_enabled else None,
+                )
             )
-            stack.push_async_callback(runner.aclose)
-            app.state.agent = runner
-            try:
-                await runner.recover()
-            except (SQLAlchemyError, OSError):
-                logger.warning("could not check for interrupted agent runs")
+            app.state.sessionmaker = runtime.sessionmaker
+            app.state.providers = runtime.providers
+            app.state.agent = runtime.runner
+            if settings.mcp_http_enabled:
+                manager = _mcp_session_manager(runtime, settings)
+                await stack.enter_async_context(manager.run())
+                app.state.mcp = manager
             yield
 
     app = FastAPI(title="Sentinel", version=__version__, lifespan=lifespan)
@@ -64,4 +59,31 @@ def create_app(
     app.include_router(documents.router)
     app.include_router(chat.router)
     app.include_router(agent.router)
+    if settings.mcp_http_enabled:
+        app.router.routes.append(Route("/mcp", endpoint=_McpEndpoint(app)))
     return app
+
+
+class _McpEndpoint:
+    """ASGI endpoint delegating to the session manager created in the app's lifespan."""
+
+    def __init__(self, app: FastAPI) -> None:
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        manager: StreamableHTTPSessionManager = self._app.state.mcp
+        await manager.handle_request(scope, receive, send)
+
+
+def _mcp_session_manager(runtime: Runtime, settings: Settings) -> StreamableHTTPSessionManager:
+    """Stateless streamable HTTP: no server-to-client requests are needed, so any replica works."""
+    return StreamableHTTPSessionManager(
+        app=build_server(runtime.registry, fixed_lifespan(runtime)),
+        stateless=True,
+        json_response=True,
+        security_settings=TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=settings.mcp_allowed_hosts,
+            allowed_origins=settings.mcp_allowed_origins,
+        ),
+    )
