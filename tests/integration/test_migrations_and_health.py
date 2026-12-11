@@ -2,20 +2,15 @@ import asyncio
 
 import pytest
 from alembic import command
-from alembic.config import Config
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core.config import Settings
 from app.main import create_app
-
-
-def _alembic(url: str) -> Config:
-    cfg = Config("alembic.ini")
-    cfg.attributes["database_url"] = url
-    cfg.attributes["configure_logger"] = False
-    return cfg
+from tests.conftest import PACKS_DIR
+from tests.fakes import fake_providers
+from tests.integration.conftest import alembic_config as _alembic
 
 
 async def _extensions(url: str) -> set[str]:
@@ -27,9 +22,8 @@ async def _extensions(url: str) -> set[str]:
     return names
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def migrated(postgres_url: str) -> str:
-    command.upgrade(_alembic(postgres_url), "head")
     return postgres_url
 
 
@@ -38,7 +32,10 @@ async def test_upgrade_enables_extensions(migrated: str) -> None:
 
 
 async def test_readiness_ok_against_real_postgres(migrated: str) -> None:
-    app = create_app(Settings(env="test", database_url=migrated))
+    app = create_app(
+        Settings(env="test", database_url=migrated, packs_dirs=[PACKS_DIR]),
+        providers=fake_providers(),
+    )
     async with (
         app.router.lifespan_context(app),
         AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
