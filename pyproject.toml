@@ -15,6 +15,10 @@ dependencies = [
     "alembic>=1.14",
     "pgvector>=0.3.6",
     "pyyaml>=6.0.4",
+    "pdfplumber>=0.11.11",
+    "python-docx>=1.2.0",
+    "httpx>=0.29.0",
+    "python-multipart>=0.0.34",
 ]
 
 [dependency-groups]
@@ -29,7 +33,6 @@ dev = [
     "pre-commit>=4.0",
     "types-pyyaml>=6.0.12.20261206",
     "reportlab>=5.1.3",
-    "python-docx>=1.2.0",
 ]
 
 [build-system]
@@ -69,7 +72,8 @@ testpaths = ["tests"]
 markers = ["integration: needs Docker (testcontainers Postgres)"]
 
 [tool.coverage.run]
-source = ["app"]
+source = ["app", "packs"]
+concurrency = ["greenlet", "thread"]
 omit = ["app/db/migrations/*"]
 
 [tool.coverage.report]

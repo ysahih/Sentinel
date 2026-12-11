@@ -4,7 +4,11 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import Settings
 from app.db.session import session_scope
+from app.ingestion.pipeline import Ingestor
+from app.llm.factory import Providers
+from app.packs.loader import Pack
 from app.packs.registry import PackRegistry
 
 
@@ -13,10 +17,42 @@ async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
         yield session
 
 
+def get_settings_dep(request: Request) -> Settings:
+    settings: Settings = request.app.state.settings
+    return settings
+
+
 def get_pack_registry(request: Request) -> PackRegistry:
     registry: PackRegistry = request.app.state.packs
     return registry
 
 
+def get_providers(request: Request) -> Providers:
+    providers: Providers = request.app.state.providers
+    return providers
+
+
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
+SettingsDep = Annotated[Settings, Depends(get_settings_dep)]
 PackRegistryDep = Annotated[PackRegistry, Depends(get_pack_registry)]
+ProvidersDep = Annotated[Providers, Depends(get_providers)]
+
+
+def get_pack(pack: str, registry: PackRegistryDep) -> Pack:
+    return registry.get(pack)
+
+
+PackDep = Annotated[Pack, Depends(get_pack)]
+
+
+def get_ingestor(session: SessionDep, providers: ProvidersDep, settings: SettingsDep) -> Ingestor:
+    return Ingestor(
+        session,
+        embedder=providers.embedder,
+        chat=providers.chat,
+        chunk_max_tokens=settings.chunk_max_tokens,
+        chunk_overlap_ratio=settings.chunk_overlap_ratio,
+    )
+
+
+IngestorDep = Annotated[Ingestor, Depends(get_ingestor)]

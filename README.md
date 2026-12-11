@@ -14,6 +14,15 @@ docker compose up -d    # Postgres 16 + pgvector (host port 5433) and the API (p
 curl localhost:8000/health/ready
 ```
 
+Local models (free, run on a 16 GB MacBook) are served by [Ollama](https://ollama.com):
+
+```bash
+brew install ollama && brew services start ollama
+ollama pull qwen2.5:7b-instruct   # chat, extraction, tool calling
+ollama pull bge-m3                # multilingual FR/EN embeddings
+make seed                         # ingest both packs' sample documents
+```
+
 Run the API outside Docker against the compose database:
 
 ```bash
