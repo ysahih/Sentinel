@@ -15,6 +15,7 @@ document_types:
     description: Internal or certification audit report with findings.
   - name: regulation
     description: Excerpt of an applicable regulation or standard.
+tools: tools
 extraction:
   schema: schemas:IncidentReportFields
   applies_to: [incident_report]

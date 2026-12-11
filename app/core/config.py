@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     chunk_overlap_ratio: float = Field(default=0.12, ge=0.0, le=0.5)
     max_upload_mb: float = Field(default=10.0, gt=0)
 
+    agent_max_steps: int = Field(default=8, ge=1, le=30)
+    agent_tool_timeout_s: float = Field(default=240.0, gt=0)
+    agent_run_timeout_s: float = Field(default=1200.0, gt=0)
+    agent_checkpointer: Literal["postgres", "memory"] = "postgres"
+
 
 @lru_cache
 def get_settings() -> Settings:

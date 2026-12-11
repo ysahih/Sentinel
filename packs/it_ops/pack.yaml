@@ -15,6 +15,7 @@ document_types:
     description: SLO, error-budget, severity and on-call rules.
   - name: architecture
     description: System design and dependency description.
+tools: tools
 extraction:
   schema: schemas:IncidentRecord
   applies_to: [postmortem]
