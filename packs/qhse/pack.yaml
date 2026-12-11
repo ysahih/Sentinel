@@ -1,0 +1,37 @@
+name: qhse
+version: 0.1.0
+title: QHSE Compliance
+description: >
+  Health & safety and quality procedures (ISO 45001 / ISO 9001 style), incident reports,
+  audit reports and regulation excerpts for a fictional metalworking group with three
+  sites. Checks incidents against procedures and drafts corrective actions.
+languages: [fr, en]
+document_types:
+  - name: procedure
+    description: Controlled QHSE procedure (work instruction, control rule).
+  - name: incident_report
+    description: Report of an accident, near miss or quality incident.
+  - name: audit_report
+    description: Internal or certification audit report with findings.
+  - name: regulation
+    description: Excerpt of an applicable regulation or standard.
+extraction:
+  schema: schemas:IncidentReportFields
+  applies_to: [incident_report]
+filters: [site, severity, category]
+alerts:
+  - id: severe-incident
+    type: threshold
+    field: severity
+    min: 3
+    severity: high
+    message: "Severity {severity} incident {report_id} at {site} ({category})"
+  - id: known-major-risk
+    type: match
+    field: category
+    values: [fall_from_height, machinery, chemical_exposure]
+    severity: medium
+    message: "Incident {report_id} matches a known major risk: {category}"
+prompts:
+  system: prompts/system.md
+  extraction: prompts/extraction.md

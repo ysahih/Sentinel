@@ -5,6 +5,7 @@ WORKDIR /srv
 COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY app ./app
+COPY packs ./packs
 COPY alembic.ini ./
 RUN uv sync --frozen --no-dev
 
