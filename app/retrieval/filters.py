@@ -1,13 +1,15 @@
 import uuid
 from datetime import date
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Boolean, ColumnElement, Float, Integer, Text, and_, cast, func, literal
 
 from app.core.errors import ValidationFailedError
 from app.db.models import Document
-from app.packs.loader import Pack
+
+if TYPE_CHECKING:
+    from app.packs.loader import Pack
 
 Scalar = str | int | float | bool | date
 
@@ -37,7 +39,7 @@ class SearchFilters(BaseModel):
     document_ids: list[uuid.UUID] | None = None
     fields: dict[str, FieldFilter] = Field(default_factory=dict)
 
-    def validate_for(self, pack: Pack) -> None:
+    def validate_for(self, pack: "Pack") -> None:
         unknown_fields = set(self.fields) - set(pack.manifest.filters)
         if unknown_fields:
             raise ValidationFailedError(

@@ -3,7 +3,7 @@ import re
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import Literal, Protocol
+from typing import TYPE_CHECKING, Literal, Protocol
 
 from sqlalchemy import ColumnElement, case, func, literal, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,8 +11,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import ProviderUnavailableError
 from app.db.models import Chunk, Document
 from app.llm.base import EmbeddingModel, LLMError
-from app.packs.loader import Pack
 from app.retrieval.filters import SearchFilters
+
+if TYPE_CHECKING:
+    from app.packs.loader import Pack
 
 SearchMode = Literal["hybrid", "vector", "keyword"]
 RRF_K = 60
@@ -66,7 +68,7 @@ class HybridSearcher:
 
     async def search(
         self,
-        pack: Pack,
+        pack: "Pack",
         query: str,
         *,
         filters: SearchFilters | None = None,

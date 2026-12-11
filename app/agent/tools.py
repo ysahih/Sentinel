@@ -5,7 +5,8 @@ from typing import Any, TypeVar, get_type_hints
 
 from pydantic import BaseModel, ConfigDict, Field, create_model
 from pydantic.fields import FieldInfo
-from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.agent.context import ToolContext
 
 _SPEC_ATTR = "__sentinel_tool__"
 
@@ -15,14 +16,6 @@ F = TypeVar("F", bound=ToolFn)
 
 class ToolDefinitionError(TypeError):
     pass
-
-
-@dataclass(frozen=True)
-class ToolContext:
-    """Runtime dependencies handed to every tool call."""
-
-    pack: str
-    session: AsyncSession
 
 
 @dataclass(frozen=True)
