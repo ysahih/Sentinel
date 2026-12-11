@@ -57,6 +57,7 @@ async def api_app(postgres_url: str, db_session: AsyncSession) -> AsyncIterator[
             database_url=postgres_url,
             packs_dirs=[PACKS_DIR, FIXTURE_PACKS_DIR],
             max_upload_mb=1,
+            mcp_http_enabled=False,
         ),
         providers=fake_providers(),
     )
