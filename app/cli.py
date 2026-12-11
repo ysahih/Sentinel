@@ -16,7 +16,7 @@ from app.packs.registry import PackRegistry
 logger = logging.getLogger("sentinel.cli")
 
 
-async def ingest_samples(pack_names: list[str] | None) -> int:
+async def ingest_samples(pack_names: list[str] | None, force: bool = False) -> int:
     settings = get_settings()
     registry = PackRegistry.discover(settings.packs_dirs, CORE_TOOL_NAMES)
     providers = build_providers(settings)
@@ -42,6 +42,7 @@ async def ingest_samples(pack_names: list[str] | None) -> int:
                         filename=path.name,
                         content=path.read_bytes(),
                         document_type=path.parent.name,
+                        force=force,
                     )
                 doc = result.document
                 if doc.extraction_status == "failed":
@@ -61,10 +62,11 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     seed = sub.add_parser("ingest-samples", help="ingest each pack's sample documents")
     seed.add_argument("--pack", action="append", help="limit to this pack (repeatable)")
+    seed.add_argument("--force", action="store_true", help="re-index unchanged documents")
     args = parser.parse_args()
     configure_logging("WARNING")
     if args.command == "ingest-samples":
-        failures = asyncio.run(ingest_samples(args.pack))
+        failures = asyncio.run(ingest_samples(args.pack, force=args.force))
         if failures:
             print(f"{failures} document(s) with failed extraction")
 

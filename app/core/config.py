@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     db_pool_size: int = 5
     packs_dirs: list[Path] = Field(default_factory=lambda: [Path("packs")])
 
-    llm_provider: Literal["ollama"] = "ollama"
+    llm_provider: Literal["ollama", "gemini"] = "ollama"
     chat_model: str = "qwen2.5:7b-instruct"
     embedding_provider: Literal["ollama", "hash"] = "ollama"
     embedding_model: str = "bge-m3"
@@ -27,6 +27,15 @@ class Settings(BaseSettings):
     llm_timeout_s: float = 180.0
     llm_max_concurrency: int = 2
     llm_requests_per_minute: int | None = None
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-2.5-flash"
+    gemini_requests_per_minute: int = 10
+
+    retrieval_mode: Literal["hybrid", "vector", "keyword"] = "hybrid"
+    retrieval_top_k: int = Field(default=8, ge=1, le=50)
+    retrieval_candidates: int = Field(default=40, ge=1, le=200)
+    rerank_enabled: bool = False
+    rerank_model: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
 
     chunk_max_tokens: int = Field(default=350, ge=50)
     chunk_overlap_ratio: float = Field(default=0.12, ge=0.0, le=0.5)

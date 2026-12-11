@@ -1,9 +1,12 @@
 """Structure-aware chunking: split by headings first, then by token budget with overlap."""
 
+import re
 from dataclasses import dataclass, field
 
 from app.ingestion.loaders import Block, LoadedDocument
 from app.ingestion.text import count_tokens, detect_language, token_spans
+
+_WORDS = re.compile(r"\w+")
 
 
 @dataclass(frozen=True)
@@ -16,9 +19,15 @@ class Chunk:
     token_count: int
     language: str
 
+    def context(self, title: str | None) -> str:
+        path = list(self.section_path)
+        if title and path and _same_heading(title, path[0]):
+            path = path[1:]
+        return " > ".join(filter(None, [title, *path]))
+
     def embedding_input(self, title: str | None) -> str:
         """Text sent to the embedding model: chunk prefixed with its document context."""
-        header = " > ".join(filter(None, [title, *self.section_path]))
+        header = self.context(title)
         return f"{header}\n\n{self.text}" if header else self.text
 
 
@@ -143,3 +152,9 @@ def _tail(block: Block, overlap_tokens: int) -> Block | None:
         return block
     start = spans[-overlap_tokens][0]
     return Block(block.kind, block.text[start:], page=block.page)
+
+
+def _same_heading(a: str, b: str) -> bool:
+    """True when a document title and its first heading say the same thing."""
+    words_a, words_b = set(_WORDS.findall(a.lower())), set(_WORDS.findall(b.lower()))
+    return bool(words_a and words_b) and len(words_a & words_b) / len(words_a | words_b) >= 0.6

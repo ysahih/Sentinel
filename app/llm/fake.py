@@ -3,7 +3,7 @@
 import hashlib
 import math
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Sequence
 from typing import Any
 
 from app.llm.base import ChatResult, Message
@@ -58,3 +58,14 @@ class ScriptedChat:
         else:
             raise AssertionError("ScriptedChat has no reply left")
         return ChatResult(content=content, model=self.name)
+
+    async def stream(
+        self,
+        messages: Sequence[Message],
+        *,
+        json_schema: dict[str, Any] | None = None,
+        temperature: float = 0.0,
+    ) -> AsyncIterator[str]:
+        result = await self.complete(messages, json_schema=json_schema, temperature=temperature)
+        for start in range(0, len(result.content), 7):
+            yield result.content[start : start + 7]

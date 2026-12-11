@@ -1,58 +1,35 @@
+import json
 import time
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Sequence
 from typing import Any
 
-import httpx
-
-from app.llm.base import ChatResult, LLMError, Message, ProviderError, RateLimitedError
-from app.llm.limits import RequestQueue, with_retries
+from app.llm.base import ChatResult, LLMError, Message
+from app.llm.http import JsonHttpClient
 
 
-def _raise_for_status(response: httpx.Response) -> None:
-    if response.status_code == 429:
-        retry_after = response.headers.get("retry-after")
-        raise RateLimitedError(
-            "rate limited", float(retry_after) if retry_after and retry_after.isdigit() else None
-        )
-    if response.status_code >= 500:
-        raise ProviderError(f"provider error {response.status_code}: {response.text[:200]}")
-    if response.status_code >= 400:
-        raise LLMError(f"request rejected {response.status_code}: {response.text[:200]}")
-
-
-class OllamaClient:
-    def __init__(
-        self,
-        base_url: str,
-        *,
-        timeout_s: float = 120.0,
-        queue: RequestQueue | None = None,
-        transport: httpx.AsyncBaseTransport | None = None,
-    ) -> None:
-        self._http = httpx.AsyncClient(base_url=base_url, timeout=timeout_s, transport=transport)
-        self._queue = queue or RequestQueue(max_concurrency=2)
-
-    async def post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
-        async def call() -> dict[str, Any]:
-            try:
-                response = await self._http.post(path, json=payload)
-            except httpx.TransportError as exc:
-                raise ProviderError(f"ollama unreachable: {exc}") from exc
-            _raise_for_status(response)
-            body: dict[str, Any] = response.json()
-            return body
-
-        return await with_retries(lambda: self._queue.run(call))
-
-    async def aclose(self) -> None:
-        await self._http.aclose()
+def _chat_payload(
+    model: str,
+    messages: Sequence[Message],
+    json_schema: dict[str, Any] | None,
+    temperature: float,
+    stream: bool,
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": [{"role": m.role, "content": m.content} for m in messages],
+        "stream": stream,
+        "options": {"temperature": temperature},
+    }
+    if json_schema is not None:
+        payload["format"] = json_schema
+    return payload
 
 
 class OllamaChat:
-    def __init__(self, client: OllamaClient, model: str) -> None:
+    def __init__(self, client: JsonHttpClient, model: str) -> None:
         self._client = client
-        self.name = f"ollama/{model}"
         self._model = model
+        self.name = f"ollama/{model}"
 
     async def complete(
         self,
@@ -61,16 +38,10 @@ class OllamaChat:
         json_schema: dict[str, Any] | None = None,
         temperature: float = 0.0,
     ) -> ChatResult:
-        payload: dict[str, Any] = {
-            "model": self._model,
-            "messages": [{"role": m.role, "content": m.content} for m in messages],
-            "stream": False,
-            "options": {"temperature": temperature},
-        }
-        if json_schema is not None:
-            payload["format"] = json_schema
         started = time.perf_counter()
-        body = await self._client.post("/api/chat", payload)
+        body = await self._client.post(
+            "/api/chat", _chat_payload(self._model, messages, json_schema, temperature, False)
+        )
         return ChatResult(
             content=body["message"]["content"],
             model=self.name,
@@ -79,9 +50,25 @@ class OllamaChat:
             latency_ms=(time.perf_counter() - started) * 1000,
         )
 
+    async def stream(
+        self,
+        messages: Sequence[Message],
+        *,
+        json_schema: dict[str, Any] | None = None,
+        temperature: float = 0.0,
+    ) -> AsyncIterator[str]:
+        payload = _chat_payload(self._model, messages, json_schema, temperature, True)
+        async for line in self._client.stream_lines("/api/chat", payload):
+            event = json.loads(line)
+            if "error" in event:
+                raise LLMError(f"ollama stream error: {event['error']}")
+            piece = event.get("message", {}).get("content", "")
+            if piece:
+                yield piece
+
 
 class OllamaEmbedding:
-    def __init__(self, client: OllamaClient, model: str, dimension: int) -> None:
+    def __init__(self, client: JsonHttpClient, model: str, dimension: int) -> None:
         self._client = client
         self._model = model
         self.name = f"ollama/{model}"

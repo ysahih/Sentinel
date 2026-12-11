@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
@@ -44,6 +44,14 @@ class ChatModel(Protocol):
         json_schema: dict[str, Any] | None = None,
         temperature: float = 0.0,
     ) -> ChatResult: ...
+
+    def stream(
+        self,
+        messages: Sequence[Message],
+        *,
+        json_schema: dict[str, Any] | None = None,
+        temperature: float = 0.0,
+    ) -> AsyncIterator[str]: ...
 
 
 class EmbeddingModel(Protocol):
