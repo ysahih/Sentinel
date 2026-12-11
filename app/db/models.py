@@ -5,6 +5,7 @@ from typing import Any
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     ARRAY,
+    Computed,
     DateTime,
     ForeignKey,
     Index,
@@ -15,12 +16,15 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
 EMBEDDING_DIM = 1024
+_TS_CONFIG = (
+    "CASE WHEN language = 'fr' THEN 'sentinel_fr'::regconfig ELSE 'sentinel_en'::regconfig END"
+)
 
 
 class Document(Base):
@@ -80,5 +84,15 @@ class Chunk(Base):
     token_count: Mapped[int] = mapped_column(Integer)
     language: Mapped[str] = mapped_column(String(8))
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIM))
+    context: Mapped[str] = mapped_column(Text, default="")
+    tsv: Mapped[str] = mapped_column(
+        TSVECTOR,
+        Computed(
+            "setweight(to_tsvector(" + _TS_CONFIG + ", context), 'A') || "
+            "setweight(to_tsvector(" + _TS_CONFIG + ", text), 'D')",
+            persisted=True,
+        ),
+        deferred=True,
+    )
 
     document: Mapped[Document] = relationship(back_populates="chunks")

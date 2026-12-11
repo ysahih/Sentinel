@@ -9,7 +9,7 @@ from typing import Literal
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.errors import AppError, ValidationFailedError
+from app.core.errors import ProviderUnavailableError, ValidationFailedError
 from app.db.models import Chunk as ChunkRow
 from app.db.models import Document, DocumentFile
 from app.ingestion.chunking import Chunk, chunk_document
@@ -22,11 +22,6 @@ logger = logging.getLogger(__name__)
 
 Outcome = Literal["created", "updated", "unchanged"]
 EMBED_BATCH = 16
-
-
-class ProviderUnavailableError(AppError):
-    status_code = 503
-    code = "provider_unavailable"
 
 
 @dataclass(frozen=True)
@@ -52,7 +47,13 @@ class Ingestor:
         self._chunk_overlap_ratio = chunk_overlap_ratio
 
     async def ingest(
-        self, pack: Pack, *, filename: str, content: bytes, document_type: str
+        self,
+        pack: Pack,
+        *,
+        filename: str,
+        content: bytes,
+        document_type: str,
+        force: bool = False,
     ) -> IngestResult:
         declared = {t.name for t in pack.manifest.document_types}
         if document_type not in declared:
@@ -65,7 +66,8 @@ class Ingestor:
             select(Document).where(Document.pack == pack.name, Document.source_name == filename)
         )
         if (
-            existing is not None
+            not force
+            and existing is not None
             and existing.content_hash == content_hash
             and existing.document_type == document_type
         ):
@@ -109,6 +111,7 @@ class Ingestor:
                 page_end=chunk.page_end,
                 section_path=chunk.section_path,
                 text=chunk.text,
+                context=chunk.context(document.title),
                 token_count=chunk.token_count,
                 language=chunk.language,
                 embedding=vector,

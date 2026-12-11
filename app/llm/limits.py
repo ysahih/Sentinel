@@ -2,7 +2,8 @@ import asyncio
 import logging
 import random
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
 from app.llm.base import ProviderError, RateLimitedError
 
@@ -18,7 +19,8 @@ class RequestQueue:
         self._lock = asyncio.Lock()
         self._next_slot = 0.0
 
-    async def run[T](self, call: Callable[[], Awaitable[T]]) -> T:
+    @asynccontextmanager
+    async def slot(self) -> AsyncIterator[None]:
         async with self._semaphore:
             if self._interval:
                 async with self._lock:
@@ -26,6 +28,10 @@ class RequestQueue:
                     self._next_slot = max(self._next_slot, time.monotonic()) + self._interval
                 if wait > 0:
                     await asyncio.sleep(wait)
+            yield
+
+    async def run[T](self, call: Callable[[], Awaitable[T]]) -> T:
+        async with self.slot():
             return await call()
 
 
@@ -35,7 +41,7 @@ async def with_retries[T](
     attempts: int = 4,
     base_delay: float = 1.0,
     max_delay: float = 30.0,
-    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    sleep: Callable[[float], Awaitable[None]] | None = None,
 ) -> T:
     """Retry rate-limit and transient errors with exponential backoff and jitter."""
     for attempt in range(1, attempts + 1):
@@ -52,5 +58,5 @@ async def with_retries[T](
                 "llm call failed, retrying",
                 extra={"attempt": attempt, "delay_s": round(delay, 2), "error": str(exc)},
             )
-            await sleep(delay)
+            await (sleep or asyncio.sleep)(delay)
     raise AssertionError("unreachable")

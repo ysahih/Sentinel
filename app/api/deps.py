@@ -10,6 +10,7 @@ from app.ingestion.pipeline import Ingestor
 from app.llm.factory import Providers
 from app.packs.loader import Pack
 from app.packs.registry import PackRegistry
+from app.retrieval.search import HybridSearcher, Reranker
 
 
 async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
@@ -56,3 +57,15 @@ def get_ingestor(session: SessionDep, providers: ProvidersDep, settings: Setting
 
 
 IngestorDep = Annotated[Ingestor, Depends(get_ingestor)]
+
+
+def get_searcher(
+    request: Request, session: SessionDep, providers: ProvidersDep, settings: SettingsDep
+) -> HybridSearcher:
+    reranker: Reranker | None = request.app.state.reranker
+    return HybridSearcher(
+        session, providers.embedder, reranker=reranker, candidates=settings.retrieval_candidates
+    )
+
+
+SearcherDep = Annotated[HybridSearcher, Depends(get_searcher)]

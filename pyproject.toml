@@ -21,6 +21,9 @@ dependencies = [
     "python-multipart>=0.0.34",
 ]
 
+[project.optional-dependencies]
+rerank = ["sentence-transformers>=3.3"]
+
 [dependency-groups]
 dev = [
     "ruff>=0.8",
@@ -51,7 +54,7 @@ select = ["E", "W", "F", "I", "B", "UP", "N", "S", "SIM", "RUF", "ASYNC", "PT", 
 ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S105", "S106"]
+"tests/**" = ["S105", "S106", "RUF001"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -61,7 +64,7 @@ explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["pgvector.*", "testcontainers.*"]
+module = ["pgvector.*", "testcontainers.*", "sentence_transformers.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

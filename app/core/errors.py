@@ -21,6 +21,11 @@ class ValidationFailedError(AppError):
     code = "validation_failed"
 
 
+class ProviderUnavailableError(AppError):
+    status_code = 503
+    code = "provider_unavailable"
+
+
 async def _handle_app_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)
     return JSONResponse(
