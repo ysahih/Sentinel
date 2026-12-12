@@ -1,0 +1,193 @@
+{
+ "pack": "it-ops",
+ "config": {
+  "mode": "hybrid",
+  "top_k": 8,
+  "rerank": false,
+  "name": "hybrid-k8"
+ },
+ "chat_model": "ollama/qwen2.5:7b-instruct",
+ "embedding_model": "ollama/bge-m3",
+ "duration_s": 390.7,
+ "suites": {
+  "agent": {
+   "metrics": {
+    "n": 8,
+    "success_rate": 0.875,
+    "completed_rate": 1.0,
+    "tool_selection_accuracy": 1.0,
+    "approval_accuracy": 0.875,
+    "fact_recall": 1.0,
+    "grounded_rate": 1.0,
+    "avg_steps": 7.75,
+    "latency_p50_ms": 18254.3,
+    "latency_p95_ms": 215743.4
+   },
+   "items": [
+    {
+     "id": "itops-agent-01",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_slo_breach"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "The payments-gateway SLO was breached in October 2026. The consumed error budget was 287.0% of the allocated budget minutes.",
+     "latency_ms": 16271.1,
+     "input_tokens": 4663,
+     "output_tokens": 260
+    },
+    {
+     "id": "itops-agent-02",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "find_recurring_root_causes"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "The root cause category 'configuration' recurred within 90 days in 2026.",
+     "latency_ms": 10881.8,
+     "input_tokens": 4612,
+     "output_tokens": 241
+    },
+    {
+     "id": "itops-agent-03",
+     "status": "completed",
+     "error": "interrupted by a server restart",
+     "tools_called": [
+      "compare_incident_to_runbook"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 8,
+     "answer": "The responders missed the following steps in the runbook RB-001 during the incident PM-2026-034:\n1. Step 3: Check recent changes first (RB-001 step 3) - The responder did not check recent configuration changes and went straight to query termination (Postmortem PM-2026-034 step 2).\n2. Step 6: Scale out the API only if database CPU is below 70% (RB-001 step 6) - The scale-out at 14:38 was performed with database CPU above the 70% limit set by RB-001 step 6, which worsened contention (Postmortem PM-2026-034 step 3).\n3. Escalation rule (RB-001 step 8) - DBRE was not paged at the 30-minute mark (14:39) as required by the RB-001 escalation rule (Postmortem PM-2026-034 step 4).",
+     "latency_ms": 66532.5,
+     "input_tokens": 8170,
+     "output_tokens": 955
+    },
+    {
+     "id": "itops-agent-04",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "The notification-hub incidents in 2026 and their severity levels are as follows:\n\n1. Incident ID: PM-2026-038, Severity: SEV2\n2. Incident ID: PM-2026-049, Severity: SEV3",
+     "latency_ms": 12979.5,
+     "input_tokens": 4579,
+     "output_tokens": 303
+    },
+    {
+     "id": "itops-agent-05",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_runbook",
+      "search_documents",
+      "draft_postmortem_actions"
+     ],
+     "tools_ok": true,
+     "approval_requested": true,
+     "approval_ok": false,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": false,
+     "steps": 13,
+     "answer": "The following corrective actions have been drafted for the missing deployment freeze during incident PM-2026-044 and will be documented in the postmortem report for PM-2026-044:\n\n1. Implement mandatory deployment freeze for SEV1 incidents as per POL-002.\n2. Update the runbook RB-001 to include a clear process for escalating the incident to the Database Reliability (DBRE) on-call and for reviewing any changes to pool sizing in production.\n3. Update the runbook RB-002 to include a clear process for rolling back to the previous release within 15 minutes of detection.\n4. Update the runbook RB-002 to include a clear process for verifying that the error rate is back to its pre-deployment baseline for 15 minutes.\n5. Lift the deployment freeze with deployctl unfreeze payments-gateway once a postmortem owner has been assigned.\n\nThese actions are critical to prevent further deployments, ensure timely escalation, and minimize the impact of incidents.",
+     "latency_ms": 215743.4,
+     "input_tokens": 25486,
+     "output_tokens": 3572
+    },
+    {
+     "id": "itops-agent-06",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_slo_breach"
+     ],
+     "tools_ok": true,
+     "approval_requested": true,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 9,
+     "answer": "The catalog-search SLO was breached in August 2026 with a consumed percentage of 150.5%. The incident PM-2026-031, a business-hours reindex causing 130 minutes of SEV3 latency, exceeded the error budget.",
+     "latency_ms": 22503.8,
+     "input_tokens": 6757,
+     "output_tokens": 540
+    },
+    {
+     "id": "itops-agent-07",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Les incidents de payments-gateway pour le quatrième trimestre 2026 sont les suivants : \n\n- Incident PM-2026-044 : 'payments-gateway EUR authorisation failures after a release' avec une gravité SEV1 et une durée de 62 minutes.\n- Incident PM-2026-055 : 'Postmortem PM-2026-055 — payments-gateway pool saturation after a PgBouncer upgrade' avec une gravité SEV2 et une durée de 41 minutes.",
+     "latency_ms": 18254.3,
+     "input_tokens": 4560,
+     "output_tokens": 359
+    },
+    {
+     "id": "itops-agent-08",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents",
+      "get_document"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 8,
+     "answer": "The open action items from postmortem PM-2026-055 are as follows:\n1. Extend the pool lint rule to PgBouncer default_pool_size and max_client_conn - Due: 2026-12-20, Owner: Payments Platform team\n2. Move the PgBouncer template under the DBRE CODEOWNERS rule - Due: 2026-12-10, Owner: DBRE team\n3. Forbid database infrastructure changes within 2 hours of the evening peak - Due: 2027-01-15, Owner: SRE team",
+     "latency_ms": 27486.1,
+     "input_tokens": 8921,
+     "output_tokens": 511
+    }
+   ]
+  }
+ }
+}

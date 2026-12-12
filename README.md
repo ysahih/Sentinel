@@ -99,18 +99,38 @@ Write tools are not exposed directly. They run only inside agent runs, and a hum
 
 - **Streamable HTTP**: `http://localhost:8000/mcp`, served by the API. It runs stateless with JSON responses and DNS-rebinding protection; allowed hosts are set with `SENTINEL_MCP_ALLOWED_HOSTS`.
 
+## Security
+
+Access is controlled with bearer tokens. The server stores only their hashes. There are three roles: viewer (read and ask), operator (upload, start agent runs) and approver (approve write actions). Approvals record who made them. With no tokens configured, local development stays open; with `SENTINEL_ENV=prod`, the server refuses to start without access control.
+
+```bash
+uv run python -m app.cli new-token ana approver   # prints the token once, and its config entry
+curl -H "Authorization: Bearer <token>" localhost:8000/auth/me
+```
+
+Other controls:
+
+- rate limits on the model endpoints;
+- security headers and a CSP for the web interface;
+- a check that withholds answers repeating the model's instructions;
+- a `changes` list on every agent run, built from what actually ran;
+- limits on DOCX expansion and PDF size;
+- `pip-audit` and `npm audit` in CI.
+
+The threat model and the known gaps are in [docs/security.md](docs/security.md).
+
 ## Evaluation
 
 Each pack ships 40 golden items (questions, questions that must be refused, agent tasks, extraction checks), scored without an LLM judge. Results from the 2026-12-12 runs (Recall@8 for hybrid retrieval, accuracy for QA, success rate for agent tasks):
 
 | Pack | Model | Retrieval | QA | Agent | Extraction |
 |---|---|---|---|---|---|
-| it-ops | qwen2.5:7b (local) | 1.0 | 0.88 | 0.75 | 1.0 |
-| it-ops | gemini-3.5-flash-lite (free tier) | 1.0 | 1.0 | 1.0 | 1.0 |
-| qhse | qwen2.5:7b (local) | 0.95 | 0.92 | 0.62 | 1.0 |
+| it-ops | qwen2.5:7b (local) | 1.0 | 0.92 | 0.88 | 1.0 |
+| it-ops | gemini-3.5-flash-lite (free tier) | 1.0 | 1.0 | 0.88 | 1.0 |
+| qhse | qwen2.5:7b (local) | 0.95 | 0.92 | 0.88 | 1.0 |
 | qhse | gemini-3.5-flash-lite (free tier) | 0.95 | 0.92 | 0.88 | 1.0 |
 
-Small sets (8 agent tasks per pack), synthetic corpora: see [the analysis](docs/evals.md), [all tables](docs/eval-results.md) and [the method](docs/evals-method.md). Reproduce with `make eval PACK=it-ops` and `make eval-report`.
+The Gemini agent runs predate a fix for a bug they exposed (see the analysis). Small sets (8 agent tasks per pack), synthetic corpora: see [the analysis](docs/evals.md), [all tables](docs/eval-results.md) and [the method](docs/evals-method.md). Reproduce with `make eval PACK=it-ops` and `make eval-report`.
 
 ## Quality checks
 
@@ -118,6 +138,7 @@ Small sets (8 agent tasks per pack), synthetic corpora: see [the analysis](docs/
 make lint typecheck     # ruff + mypy --strict
 make test               # unit + integration (integration tests start Postgres via testcontainers)
 make cov                # with coverage
+make audit              # pip-audit and npm audit
 ```
 
 ## License

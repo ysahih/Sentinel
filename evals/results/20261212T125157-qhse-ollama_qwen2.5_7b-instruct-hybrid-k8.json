@@ -1,0 +1,208 @@
+{
+ "pack": "qhse",
+ "config": {
+  "mode": "hybrid",
+  "top_k": 8,
+  "rerank": false,
+  "name": "hybrid-k8"
+ },
+ "chat_model": "ollama/qwen2.5:7b-instruct",
+ "embedding_model": "ollama/bge-m3",
+ "duration_s": 608.4,
+ "suites": {
+  "agent": {
+   "metrics": {
+    "n": 8,
+    "success_rate": 0.875,
+    "completed_rate": 1.0,
+    "tool_selection_accuracy": 1.0,
+    "approval_accuracy": 1.0,
+    "fact_recall": 0.9231,
+    "grounded_rate": 1.0,
+    "avg_steps": 10.875,
+    "latency_p50_ms": 83658.2,
+    "latency_p95_ms": 105576.1
+   },
+   "items": [
+    {
+     "id": "qhse-agent-01",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_procedure_outdated",
+      "draft_capa"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 8,
+     "answer": "The procedure PRO-SST-01 is not compliant with regulation REG-01. The gaps identified are as follows: \n1. Points d'ancrage checks are performed every 24 months instead of every 12 months as required by the regulation. \n2. Worker training is renewed every 5 years instead of every 3 years as required by the regulation. \nA CAPA plan has been drafted to address these gaps, with the following actions: \n1. Adjust the frequency of points d'ancrage checks to every 12 months, with the Safety Officer as the owner role and a deadline of 2027-01-12. \n2. Implement a 3-year training renewal cycle for workers, with the Training Coordinator as the owner role and a deadline of 2027-03-12. \nThese actions are justified to ensure compliance with the regulation and to prevent potential accidents.",
+     "latency_ms": 56843.0,
+     "input_tokens": 7328,
+     "output_tokens": 608
+    },
+    {
+     "id": "qhse-agent-02",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure",
+      "draft_capa"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 8,
+     "answer": "The comparison of incident INC-2026-012 with procedure PRO-SST-01 has identified the following deviations from the procedure requirements:\n\n1. **Requirement**: A permit for working at height is mandatory for all interventions. It must be signed by the team leader and the HSE site coordinator before the start of the intervention, and it should specify the access method, protection, and rescue plan.\n   - **Observed**: No permit for working at height was established for the intervention.\n   - **Severity**: High\n   - **Reference**: PRO-SST-01 Travail en hauteur, page 1, quote: 'A permit for working at height is mandatory for all interventions.'\n   - **Evidence**: INC-2026-012 Chute de hauteur lors de la maintenance du pont roulant - Bellerive, page 1, quote: 'No permit for working at height was established for the intervention.'\n\n2. **Requirement**: Collective protection (guardrails, elevating platform, scaffolding) is always prioritized. Personal fall protection equipment is only authorized when collective protection is technically impossible. If the planned collective means are unavailable, the intervention should be postponed.\n   - **Observed**: The intervention was not postponed despite the unavailability of the elevating platform.\n   - **Severity**: High\n   - **Reference**: PRO-SST-01 Travail en hauteur, page 1, quote: 'Collective protection (guardrails, elevating platform, scaffolding) is always prioritized. If the planned collective means are unavailable, the intervention should be postponed.'\n   - **Evidence**: INC-2026-012 Chute de hauteur lors de la maintenance du pont roulant - Bellerive, page 1, quote: 'The intervention was not postponed despite the unavailability of the elevating platform.'\n\n3. **Requirement**: The harness must be visually inspected by the user before each use.\n   - **Observed**: The technician did not visually inspect his harness before use.\n   - **Severity**: Medium\n   - **Reference**: PRO-SST-01 Travail en hauteur, page 1, quote: 'The harness must be visually inspected by the user before each use.'\n   - **Evidence**: INC-2026-012 Chute de hauteur lors de la maintenance du pont roulant - Bellerive, page 1, quote: 'The technician used a harness without prior visual inspection.'\n\n4. **Requirement**: Harness attachment is only allowed on certified and identified anchorage points (signage plate).\n   - **Observed**: The technician attached his harness to a rack tube, which is not a certified anchorage point.\n   - **Severity**: High\n   - **Reference**: PRO-SST-01 Travail en hauteur, page 1, quote: 'Harness attachment is only allowed on certified and identified anchorage points (signage plate).'\n   - **Evidence**: INC-2026-012 Chute de hauteur lors de la maintenance du pont roulant - Bellerive, page 1, quote: 'The technician was alone at the time of the fall. The rack tube is not a certified anchorage point.'\n\nThe corrective and preventive actions (CAPA) plan for these gaps are as follows:\n\n1. **Corrective Action**: Correction of the immediate cause\n   - **Owner Role**: Team Leader\n   - **Deadline**: 2026-12-31\n   - **Justification**: To ensure the safety of the workers, a permit for working at height was established before the missed intervention. This permit specifies the access method, protection, and rescue plan required by the procedure PRO-SST-01 Travail en hauteur. It was signed by the team leader and the HSE site coordinator in accordance with the procedure.\n\n2. **Preventive Action**: Implementation of a training program\n   - **Owner Role**: Training Manager\n   - **Deadline**: 2027-03-31\n   - **Justification**: To prevent the recurrence of this situation, a training program has been implemented for all team members. This program covers the requirements of the procedure PRO-SST-01 Travail en hauteur, including the necessity of establishing a permit for working at height for all height-related interventions. The training will be followed by a knowledge test to verify the understanding of the participants.",
+     "latency_ms": 104595.1,
+     "input_tokens": 8387,
+     "output_tokens": 1258
+    },
+    {
+     "id": "qhse-agent-03",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Les incidents sur le site de Montclar en 2026 sont les suivants : \n\n1. INC-2026-019 : Écrasement de la main sur presse plieuse - Montclar, le 22 avril 2026. \n\n2. INC-2026-041 : Slip on oil leak near press P-07 - Montclar, le 30 septembre 2026.",
+     "latency_ms": 17367.0,
+     "input_tokens": 4235,
+     "output_tokens": 341
+    },
+    {
+     "id": "qhse-agent-04",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "compare_incident_to_procedure",
+      "draft_capa"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 18,
+     "answer": "Corrective and preventive actions have been drafted for the missing work-at-height permit in accident INC-2026-048. The corrective actions include ensuring all work-at-height activities now require a permit, and conducting a review of all recent incidents. The preventive actions involve implementing a new digital permit system and providing training to all relevant staff. The corrective actions are scheduled for completion by 2027-01-12, and the preventive actions by 2027-03-12. Verification will be conducted by the Site HSE Coordinator and the Safety Officer, respectively.",
+     "latency_ms": 92333.3,
+     "input_tokens": 19083,
+     "output_tokens": 1049
+    },
+    {
+     "id": "qhse-agent-05",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure",
+      "draft_capa"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 8,
+     "answer": "The comparison of accident INC-2026-019 with the lockout procedure PRO-SST-02 revealed three significant non-conformities. The first non-conformity is related to the immediate cause of the accident, where the machine was not properly consigned, leading to the residual hydraulic pressure and the subsequent injury. The second non-conformity is that the technician who performed the maintenance did not have the 'consignation' habilitation, as required by the procedure. The third non-conformity is that the cadenas for consignation were not available in the workshop, and the weekly check of the consignation armory was not being performed since February. To address these issues, the following corrective and preventive actions have been proposed: \n\n**Corrective Action: Corrective Action**\n- **Owner Role:** Maintenance Manager\n- **Deadline:** 2027-01-12\n- **Justification:** To ensure all energy sources are properly consigned before any maintenance, adjustment, cleaning, or unlocking activities on machines or installations, as required by the procedure PRO-SST-02 Consignation des énergies (LOTO). This action aims to address the immediate cause of non-compliance with the procedure by implementing a more robust training program for all maintenance personnel and operators. The training will emphasize the importance of following the LOTO procedure and the consequences of non-compliance. The training will be conducted within the first 30 days of the corrective action and will be mandatory for all relevant staff members. A follow-up assessment will be conducted to ensure that all personnel are aware of their responsibilities and the correct procedures to follow. The effectiveness of the training will be evaluated 90 days after its implementation to ensure that the training has been effective in preventing future incidents of non-compliance with the LOTO procedure.\n\n**Preventive Action: Preventive Action**\n- **Owner Role:** Safety Officer\n- **Deadline:** 2027-03-12\n- **Justification:** To prevent the recurrence of incidents where the LOTO procedure is not followed, a comprehensive review and update of the LOTO procedure will be conducted. This will include adding more detailed steps and checklists to ensure that all energy sources are properly consigned. The updated procedure will be distributed to all relevant departments and staff members, and a training session will be organized to ensure that all personnel are familiar with the new procedure. The effectiveness of the updated procedure and the training will be evaluated 90 days after implementation to ensure that the risk of non-compliance is significantly reduced. The review and update of the LOTO procedure will be conducted within the first 60 days of the preventive action, and the training session will be conducted within the first 90 days of the preventive action.",
+     "latency_ms": 83658.2,
+     "input_tokens": 8266,
+     "output_tokens": 912
+    },
+    {
+     "id": "qhse-agent-06",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_procedure_outdated",
+      "compare_incident_to_procedure"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 8,
+     "answer": "La procédure PRO-SST-03 ne respecte pas plusieurs exigences de la directive REG-02. Voici les écarts identifiés : \n\n1. **Exigence :** Article 7 - Registre d'exposition\n   - **Observation :** Aucun registre d'exposition n'est mentionné dans la procédure.\n   - **Severity :** Faible\n   - **Référence :** REG-02 — Directive 2026/14 sur la protection des travailleurs contre les agents chimiques (extrait d'application)\n\n2. **Exigence :** Article 8 - Feuilles de données de sécurité\n   - **Observation :** Les feuilles de données de sécurité sont mentionnées, mais la procédure ne précise pas la rédaction de la révision.\n   - **Severity :** Moyen\n   - **Référence :** REG-02 — Directive 2026/14 sur la protection des travailleurs contre les agents chimiques (extrait d'application)\n\n3. **Exigence :** Article 9 - Équipements d'urgence\n   - **Observation :** Les équipements d'urgence sont mentionnés, mais la procédure ne précise pas la fréquence de test ou la durée de conservation des enregistrements de test.\n   - **Severity :** Moyen\n   - **Référence :** REG-02 — Directive 2026/14 sur la protection des travailleurs contre les agents chimiques (extrait d'application)\n\n4. **Exigence :** Article 10 - Formation\n   - **Observation :** La formation est mentionnée, mais la procédure ne précise pas la fréquence des formations de rafraîchissement.\n   - **Severity :** Moyen\n   - **Référence :** REG-02 — Directive 2026/14 sur la protection des travailleurs contre les agents chimiques (extrait d'application)\n\nDe plus, l'incident INC-2026-012 montre des non-conformités avec la procédure PRO-SST-03, bien que les vérifications n'aient pas été effectuées par un humain. Voici les non-conformités identifiées : \n\n1. **Non-conformité :** Aucun permis de travail en hauteur n'avait été établi pour l'intervention.\n   - **Severity :** Élevé\n   - **Référence :** PRO-SST-03 — Manipulation des produits chimiques > 7. Formation\n\n2. **Non-conformité :** L'intervention n'a pas été reportée malgré l'indisponibilité de la nacelle.\n   - **Severity :** Élevé\n   - **Référence :** PRO-SST-03 — Manipulation des produits chimiques > 7. Formation\n\n3. **Non-conformité :** Le tube de rayonnage n'est pas un point d'ancrage certifié.\n   - **Severity :** Élevé\n   - **Référence :** PRO-SST-03 — Manipulation des produits chimiques > 7. Formation\n\n4. **Non-conformité :** Le technicien était seul au moment de la chute.\n   - **Severity :** Élevé\n   - **Référence :** PRO-SST-03 — Manipulation des produits chimiques > 7. Formation\n\n5. **Non-conformité :** Un escabeau a été utilisé pour une intervention prévue de 90 minutes.\n   - **Severity :** Élevé\n   - **Référence :** PRO-SST-03 — Manipulation des produits chimiques > 7. Formation",
+     "latency_ms": 102973.9,
+     "input_tokens": 8584,
+     "output_tokens": 1415
+    },
+    {
+     "id": "qhse-agent-07",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "compare_incident_to_procedure",
+      "draft_capa"
+     ],
+     "tools_ok": true,
+     "approval_requested": true,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 19,
+     "answer": "Non-conformities were found between incident INC-2026-033 and procedure PRO-QUA-01. The following non-conformities were identified and are listed in the comparison report (step 10) and the draft CAPA (step 15). A high-severity alert has been created for the Group Quality Director (step 13). The CAPA includes corrective and preventive actions to address the identified gaps. The actions are as follows: \n\n1. Corrective Action: The Shift Supervisor will ensure that tagged products are moved to the quarantine area within 1 hour. If the quarantine area is full, a temporary quarantine zone marked with red tape will be created. This action has an owner role of Shift Supervisor, a deadline of 2026-12-13, and a justification to ensure immediate tagging and movement of nonconforming products. \n\n2. Preventive Action: The Quality Engineer will develop and implement a standard operating procedure (SOP) outlining the tagging, segregation, and movement process. This action has an owner role of Quality Engineer, a deadline of 2027-01-10, and a justification to prevent the recurrence of tagged products remaining in flow areas. \n\nThe evidence for this answer is based on the comparison of the incident with the procedure (step 10) and the draft CAPA (step 15).",
+     "latency_ms": 105576.1,
+     "input_tokens": 23470,
+     "output_tokens": 1500
+    },
+    {
+     "id": "qhse-agent-08",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents",
+      "list_incidents",
+      "list_incidents",
+      "check_procedure_outdated"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 0,
+     "facts_total": 1,
+     "grounded": true,
+     "success": false,
+     "steps": 12,
+     "answer": "Aucun incident de gravité 3 ou plus n'a été enregistré au second semestre 2026.",
+     "latency_ms": 45080.5,
+     "input_tokens": 10578,
+     "output_tokens": 623
+    }
+   ]
+  }
+ }
+}

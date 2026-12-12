@@ -1,0 +1,190 @@
+{
+ "pack": "it-ops",
+ "config": {
+  "mode": "hybrid",
+  "top_k": 8,
+  "rerank": false,
+  "name": "hybrid-k8"
+ },
+ "chat_model": "gemini/gemini-3.5-flash-lite",
+ "embedding_model": "ollama/bge-m3",
+ "duration_s": 309.8,
+ "suites": {
+  "agent": {
+   "metrics": {
+    "n": 8,
+    "success_rate": 0.875,
+    "completed_rate": 1.0,
+    "tool_selection_accuracy": 1.0,
+    "approval_accuracy": 0.875,
+    "fact_recall": 1.0,
+    "grounded_rate": 1.0,
+    "avg_steps": 7.75,
+    "latency_p50_ms": 18133.1,
+    "latency_p95_ms": 140375.6
+   },
+   "items": [
+    {
+     "id": "itops-agent-01",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_slo_breach"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Yes, the payments-gateway SLO was breached in October 2026. The consumed error budget was 62.0 minutes out of the 21.6-minute monthly budget (287.0% consumed), driven by a SEV1 incident (PM-2026-044) lasting 62 minutes.",
+     "latency_ms": 13319.9,
+     "input_tokens": 4881,
+     "output_tokens": 314
+    },
+    {
+     "id": "itops-agent-02",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "find_recurring_root_causes"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "In 2026, the root cause category that recurred within 90 days is configuration (shortest gap of 77 days), appearing in two SEV2 incidents for the payments-gateway service: PM-2026-034 ('payments-gateway connection pool exhaustion after a configuration change' on 2026-09-08) and PM-2026-055 ('payments-gateway pool saturation after a PgBouncer upgrade' on 2026-11-24).",
+     "latency_ms": 17802.1,
+     "input_tokens": 4783,
+     "output_tokens": 362
+    },
+    {
+     "id": "itops-agent-03",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_runbook"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Comparing incident PM-2026-034 with runbook RB-001 for the payments-gateway service reveals the following concrete gaps and missed steps by the responders:\n\n1. **Late Page Acknowledgment (Medium Severity)**:\n   - *Requirement (RB-001 Step 1)*: Acknowledge the page within 5 minutes and declare a severity according to POL-002.\n   - *Observed Gap*: The alert pgw-db-pool-saturation fired at 14:09, but the on-call responder acknowledged it at 14:14, which is 5 minutes late.\n\n2. **Skipped Configuration Check (High Severity)**:\n   - *Requirement (RB-001 Step 3)*: Check recent changes first, listing commits to the pgw-config repository in the last 24 hours (paying attention to pool size settings) and rollback immediately if a change correlates with the incident.\n   - *Observed Gap*: The responder completely skipped checking recent configuration changes and went straight to query termination.\n\n3. **Forbidden API Scale Out during Database Saturation (High Severity)**:\n   - *Requirement (RB-001 Step 6)*: Scale out the API only if database CPU is below 70 %; scaling out while the database is saturated increases contention and is forbidden.\n   - *Observed Gap*: The responder scaled payments-gateway from 6 to 9 replicas while the database CPU was at 82%.\n\n4. **Failure to Page DBRE On-Call (High Severity)**:\n   - *Requirement (RB-001 Escalation clause)*: If the incident is not mitigated within 30 minutes, page the Database Reliability (DBRE) on-call through the dbre-primary rotation.\n   - *Observed Gap*: DBRE was not paged at the 30-minute mark.",
+     "latency_ms": 24971.9,
+     "input_tokens": 5822,
+     "output_tokens": 702
+    },
+    {
+     "id": "itops-agent-04",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "In 2026, the notification-hub service experienced the following two incidents:\n1. PM-2026-038 (Date: 2026-09-18, Title: notification-hub : panne du fournisseur SMS et retard des OTP, Severity: SEV2)\n2. PM-2026-049 (Date: 2026-11-02, Title: notification-hub : certificat TLS expiré sur le broker interne, Severity: SEV3)",
+     "latency_ms": 17084.9,
+     "input_tokens": 4735,
+     "output_tokens": 329
+    },
+    {
+     "id": "itops-agent-05",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "draft_postmortem_actions"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "For incident PM-2026-044, where a deployment freeze was missing, the drafted corrective action is to implement an automated deployment freeze mechanism across all production pipelines immediately upon the declaration of any SEV1 incident. Owned by Release Engineering with a high priority and a due date of 2026-11-08, this action closes the gap by enforcing system-level blocks, referencing policy POL-002.",
+     "latency_ms": 140375.6,
+     "input_tokens": 137065,
+     "output_tokens": 65811
+    },
+    {
+     "id": "itops-agent-06",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_slo_breach"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": false,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": false,
+     "steps": 20,
+     "answer": "The catalog-search SLO was breached in August 2026. The error budget of 43.2 minutes was exceeded, with 65.0 minutes consumed (150.5%), driven by incident PM-2026-031 (catalog-search latency during a business-hours reindex, SEV3 severity, 130 minutes duration, 50% counted).",
+     "latency_ms": 59710.0,
+     "input_tokens": 19313,
+     "output_tokens": 1705
+    },
+    {
+     "id": "itops-agent-07",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Voici les incidents de payments-gateway pour le quatrième trimestre 2026 (2026-Q4) :\n\n1. Incident PM-2026-044 :\n- Titre : payments-gateway EUR authorisation failures after a release\n- Date : 2026-10-09\n- Sévérité : SEV1\n- Durée : 62 minutes\n- Cause racine : deployment\n- Actions ouvertes : 2\n- Document source : PM-2026-044-pgw-bad-release.pdf\n\n2. Incident PM-2026-055 :\n- Titre : Postmortem PM-2026-055 — payments-gateway pool saturation after a PgBouncer upgrade\n- Date : 2026-11-24\n- Sévérité : SEV2\n- Durée : 41 minutes\n- Cause racine : configuration\n- Actions ouvertes : 3\n- Document source : PM-2026-055-pgw-pgbouncer-config.pdf",
+     "latency_ms": 18422.4,
+     "input_tokens": 4716,
+     "output_tokens": 458
+    },
+    {
+     "id": "itops-agent-08",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "search_documents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "For postmortem PM-2026-055 (service: payments-gateway, severity: SEV2), all three action items are currently open:\n1. Extend the pool lint rule to PgBouncer default_pool_size and max_client_conn — Owner: Payments Platform team, Due: 2026-12-20, Status: Open\n2. Move the PgBouncer template under the DBRE CODEOWNERS rule — Owner: DBRE team, Due: 2026-12-10, Status: Open\n3. Forbid database infrastructure changes within 2 hours of the evening peak — Owner: SRE team, Due: 2027-01-15, Status: Open",
+     "latency_ms": 18133.1,
+     "input_tokens": 5752,
+     "output_tokens": 531
+    }
+   ]
+  }
+ }
+}
