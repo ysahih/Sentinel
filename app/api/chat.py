@@ -6,7 +6,7 @@ from fastapi import APIRouter, Body
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.api.deps import PackDep, ProvidersDep, SearcherDep, SettingsDep
+from app.api.deps import PackDep, ProvidersDep, RateLimited, SearcherDep, SettingsDep, Viewer
 from app.core.config import Settings
 from app.core.errors import AppError
 from app.llm.base import Message
@@ -14,7 +14,7 @@ from app.retrieval.answer import GroundedAnswer, GroundedAnswerer
 from app.retrieval.filters import SearchFilters
 from app.retrieval.search import SearchMode
 
-router = APIRouter(prefix="/packs/{pack}", tags=["chat"])
+router = APIRouter(prefix="/packs/{pack}", tags=["chat"], dependencies=[Viewer])
 
 
 class RetrievalOptions(BaseModel):
@@ -90,7 +90,7 @@ async def search(
     ]
 
 
-@router.post("/chat", response_model=GroundedAnswer)
+@router.post("/chat", response_model=GroundedAnswer, dependencies=[RateLimited])
 async def chat(
     pack: PackDep,
     searcher: SearcherDep,

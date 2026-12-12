@@ -7,10 +7,18 @@ from sqlalchemy import select
 
 from app.agent.runner import TERMINAL, AgentRunner
 from app.agent.runs import RunDetail, RunSummary, load_run
-from app.api.deps import PackDep, SessionDep
+from app.api.deps import (
+    Approver,
+    Operator,
+    PackDep,
+    PrincipalDep,
+    RateLimited,
+    SessionDep,
+    Viewer,
+)
 from app.db.models import AgentRun
 
-router = APIRouter(tags=["agent"])
+router = APIRouter(tags=["agent"], dependencies=[Viewer])
 
 
 def get_runner(request: Request) -> AgentRunner:
@@ -33,7 +41,10 @@ class ApprovalRequest(BaseModel):
 
 
 @router.post(
-    "/packs/{pack}/agent/runs", response_model=RunDetail, status_code=status.HTTP_202_ACCEPTED
+    "/packs/{pack}/agent/runs",
+    response_model=RunDetail,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Operator, RateLimited],
 )
 async def start_run(
     pack: PackDep, body: RunRequest, runner: RunnerDep, session: SessionDep, response: Response
@@ -69,12 +80,18 @@ async def get_run(run_id: uuid.UUID, session: SessionDep) -> RunDetail:
     return await load_run(session, run_id)
 
 
-@router.post("/agent/runs/{run_id}/approval", response_model=RunDetail)
+@router.post("/agent/runs/{run_id}/approval", response_model=RunDetail, dependencies=[Approver])
 async def approve_action(
-    run_id: uuid.UUID, body: ApprovalRequest, runner: RunnerDep, session: SessionDep
+    run_id: uuid.UUID,
+    body: ApprovalRequest,
+    runner: RunnerDep,
+    session: SessionDep,
+    principal: PrincipalDep,
 ) -> RunDetail:
-    """Approve or reject the write action a run is waiting on."""
-    await runner.resume(run_id, approved=body.approved, comment=body.comment)
+    """Approve or reject the write action a run is waiting on. The reviewer is recorded."""
+    await runner.resume(
+        run_id, approved=body.approved, comment=body.comment, reviewer=principal.name
+    )
     if body.wait:
         await runner.wait(run_id)
     return await load_run(session, run_id)

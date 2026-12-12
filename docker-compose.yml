@@ -22,6 +22,7 @@ services:
       SENTINEL_DATABASE_URL: postgresql+asyncpg://sentinel:sentinel@db:5432/sentinel
       SENTINEL_OLLAMA_URL: ${SENTINEL_OLLAMA_URL:-http://host.docker.internal:11434}
       SENTINEL_WEBHOOK_SECRET: ${SENTINEL_WEBHOOK_SECRET:-}
+      SENTINEL_API_TOKENS: ${SENTINEL_API_TOKENS:-[]}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:

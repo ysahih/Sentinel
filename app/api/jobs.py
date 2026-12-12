@@ -4,13 +4,13 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 from sqlalchemy import select
 
-from app.api.deps import PackDep, SessionDep
+from app.api.deps import PackDep, SessionDep, Viewer
 from app.api.webhooks import JobOut
 from app.core.errors import NotFoundError
 from app.db.models import Job
 from app.worker.queue import JobStatus
 
-router = APIRouter(tags=["jobs"])
+router = APIRouter(tags=["jobs"], dependencies=[Viewer])
 
 
 @router.get("/packs/{pack}/jobs")

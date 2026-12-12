@@ -43,9 +43,11 @@ class ProviderUnavailableError(AppError):
 
 async def _handle_app_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)
+    retry_after = getattr(exc, "retry_after", None)
     return JSONResponse(
         status_code=exc.status_code,
         content={"error": {"code": exc.code, "message": exc.message}},
+        headers={"Retry-After": str(retry_after)} if retry_after is not None else None,
     )
 
 

@@ -1,10 +1,14 @@
-"""Command-line entry points: ``python -m app.cli ingest-samples [--pack NAME]``."""
+"""Command-line entry points: ``python -m app.cli ingest-samples [--pack NAME]`` and
+``python -m app.cli new-token NAME ROLE``."""
 
 import argparse
 import asyncio
 import logging
+import secrets
+from typing import get_args
 
 from app.agent.tools import CORE_TOOL_NAMES
+from app.core.auth import ApiToken, Role, hash_token
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.session import create_engine, create_sessionmaker
@@ -61,18 +65,31 @@ async def ingest_samples(pack_names: list[str] | None, force: bool = False) -> i
     return failures
 
 
+def new_token(name: str, role: Role) -> tuple[str, ApiToken]:
+    """A random token and the entry that grants it; only the hash goes into the config."""
+    token = secrets.token_urlsafe(32)
+    return token, ApiToken(name=name, role=role, sha256=hash_token(token))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="sentinel")
     sub = parser.add_subparsers(dest="command", required=True)
     seed = sub.add_parser("ingest-samples", help="ingest each pack's sample documents")
     seed.add_argument("--pack", action="append", help="limit to this pack (repeatable)")
     seed.add_argument("--force", action="store_true", help="re-index unchanged documents")
+    issue = sub.add_parser("new-token", help="create an access token for SENTINEL_API_TOKENS")
+    issue.add_argument("name", help="who or what the token is for, recorded on approvals")
+    issue.add_argument("role", choices=get_args(Role))
     args = parser.parse_args()
     configure_logging("WARNING")
     if args.command == "ingest-samples":
         failures = asyncio.run(ingest_samples(args.pack, force=args.force))
         if failures:
             print(f"{failures} document(s) with failed extraction")
+    elif args.command == "new-token":
+        token, entry = new_token(args.name, args.role)
+        print(f"token (give it to {entry.name}; it is not stored anywhere): {token}")
+        print(f"entry for SENTINEL_API_TOKENS: {entry.model_dump_json()}")
 
 
 if __name__ == "__main__":

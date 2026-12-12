@@ -88,8 +88,20 @@ export type RunSummary = {
   created_at: string;
 };
 
+export type Change = {
+  step: number;
+  tool: string;
+  arguments: Record<string, unknown>;
+  outcome: "applied" | "rejected" | "failed";
+};
+
 export type Run = RunSummary & {
-  final: { answer?: string; grounded?: boolean; stop_reason?: string | null } | null;
+  final: {
+    answer?: string;
+    grounded?: boolean;
+    stop_reason?: string | null;
+    changes?: Change[];
+  } | null;
   pending_action: PendingAction | null;
   error: string | null;
   usage: { steps: number; tool_calls: number; duration_ms: number; cost_usd: number };
@@ -118,8 +130,24 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, init);
+export type Me = { name: string; role: "viewer" | "operator" | "approver"; authenticated: boolean };
+
+const TOKEN_KEY = "sentinel.token";
+export const UNAUTHORIZED_EVENT = "sentinel:unauthorized";
+
+/** The access token lives in session storage: it is gone when the tab closes. */
+export const token = {
+  get: () => sessionStorage.getItem(TOKEN_KEY),
+  set: (value: string) => sessionStorage.setItem(TOKEN_KEY, value),
+  clear: () => sessionStorage.removeItem(TOKEN_KEY),
+};
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  const current = token.get();
+  if (current) headers.set("authorization", `Bearer ${current}`);
+  const response = await fetch(path, { ...init, headers });
+  if (response.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
   if (!response.ok) {
     let message = `${response.status} ${response.statusText}`;
     try {
@@ -142,6 +170,7 @@ const json = (body: unknown): RequestInit => ({
 });
 
 export const api = {
+  me: () => request<Me>("/auth/me"),
   packs: () => request<PackSummary[]>("/packs"),
   ask: (pack: string, question: string) =>
     request<GroundedAnswer>(`/packs/${pack}/chat`, json({ question })),

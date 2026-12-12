@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
-import { api, type PackSummary, type Run, type Step } from "../api";
+import { api, type Change, type PackSummary, type Run, type Step } from "../api";
 import { seconds, summarize, when } from "../format";
 import { useLoad } from "../hooks";
+import { useCan, useMe } from "../session";
 
 const ACTIVE = new Set(["queued", "running"]);
 
@@ -150,6 +151,7 @@ function RunView({ runId, onChange }: { runId: string; onChange: () => void }) {
           {data.final.grounded === false && (
             <p className="warning">This answer does not cite a successful tool result.</p>
           )}
+          {data.final.changes && <Changes changes={data.final.changes} />}
         </section>
       )}
       {data.error && (
@@ -227,8 +229,9 @@ function stepDetail(step: Step): string {
     case "decision":
       return (step.output as { thought?: string } | null)?.thought ?? "";
     case "approval": {
-      const input = step.input as { approved?: boolean; comment?: string } | null;
-      const verdict = input?.approved ? "Approved." : "Rejected.";
+      const input = step.input as { approved?: boolean; comment?: string; reviewer?: string } | null;
+      const by = input?.reviewer ? ` by ${input.reviewer}` : "";
+      const verdict = input?.approved ? `Approved${by}.` : `Rejected${by}.`;
       return input?.comment ? `${verdict} ${input.comment}` : verdict;
     }
     case "respond":
@@ -239,6 +242,8 @@ function stepDetail(step: Step): string {
 }
 
 function Approval({ run, onDecided }: { run: Run; onDecided: () => void }) {
+  const canApprove = useCan("approver");
+  const me = useMe();
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -269,6 +274,36 @@ function Approval({ run, onDecided }: { run: Run; onDecided: () => void }) {
           </div>
         ))}
       </dl>
+      {canApprove ? (
+        <ApprovalForm comment={comment} setComment={setComment} busy={busy} decide={decide} />
+      ) : (
+        <p className="quiet">
+          Waiting for an approver. You are signed in as {me?.name} with the {me?.role} role, which
+          cannot approve actions.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          The decision was not saved: {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function ApprovalForm({
+  comment,
+  setComment,
+  busy,
+  decide,
+}: {
+  comment: string;
+  setComment: (value: string) => void;
+  busy: boolean;
+  decide: (approved: boolean) => Promise<void>;
+}) {
+  return (
+    <>
       <label className="approval-comment">
         <span>Comment for the run log (optional)</span>
         <input value={comment} onChange={(event) => setComment(event.target.value)} />
@@ -281,15 +316,35 @@ function Approval({ run, onDecided }: { run: Run; onDecided: () => void }) {
           Reject
         </button>
       </div>
-      {error && (
-        <p role="alert" className="error">
-          The decision was not saved: {error}
-        </p>
-      )}
-    </section>
+    </>
   );
 }
 
 function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+const OUTCOME: Record<Change["outcome"], string> = {
+  applied: "made after approval",
+  rejected: "rejected by the reviewer, not made",
+  failed: "failed, not made",
+};
+
+function Changes({ changes }: { changes: Change[] }) {
+  if (changes.length === 0) {
+    return <p className="changes-none">No changes were made to your data.</p>;
+  }
+  return (
+    <div className="changes">
+      <h3 className="changes-title">Changes</h3>
+      <ul>
+        {changes.map((c) => (
+          <li key={c.step} className={`change ${c.outcome}`}>
+            <code>{c.tool}</code> {OUTCOME[c.outcome]}
+            {typeof c.arguments.message === "string" && `: “${c.arguments.message}”`}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }

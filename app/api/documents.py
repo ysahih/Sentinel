@@ -6,12 +6,20 @@ from fastapi import APIRouter, File, Form, Query, Response, UploadFile, status
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 
-from app.api.deps import IngestorDep, PackDep, SessionDep, SettingsDep
+from app.api.deps import (
+    IngestorDep,
+    Operator,
+    PackDep,
+    RateLimited,
+    SessionDep,
+    SettingsDep,
+    Viewer,
+)
 from app.core.errors import NotFoundError, PayloadTooLargeError
 from app.db.models import Document
 from app.processing import process_document
 
-router = APIRouter(prefix="/packs/{pack}/documents", tags=["documents"])
+router = APIRouter(prefix="/packs/{pack}/documents", tags=["documents"], dependencies=[Viewer])
 _READ_CHUNK = 1024 * 1024
 
 
@@ -51,7 +59,7 @@ async def _read_limited(upload: UploadFile, limit: int) -> bytes:
     return bytes(data)
 
 
-@router.post("")
+@router.post("", dependencies=[Operator, RateLimited])
 async def upload_document(
     pack: PackDep,
     ingestor: IngestorDep,
@@ -97,7 +105,7 @@ async def get_document(pack: PackDep, session: SessionDep, document_id: uuid.UUI
     return DocumentOut.model_validate(document)
 
 
-@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Operator])
 async def delete_document(pack: PackDep, ingestor: IngestorDep, document_id: uuid.UUID) -> None:
     if not await ingestor.delete(pack, document_id):
         raise NotFoundError(f"document {document_id} not found in pack {pack.name!r}")

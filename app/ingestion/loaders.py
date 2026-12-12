@@ -27,6 +27,13 @@ EXTENSIONS: dict[str, DocumentFormat] = {
 }
 
 
+# Parser limits for untrusted files. A DOCX is a zip archive: its declared uncompressed size
+# is checked before anything is inflated, so a small upload cannot expand into gigabytes.
+MAX_DOCX_UNCOMPRESSED = 100 * 1024 * 1024
+MAX_DOCX_ENTRIES = 2_000
+MAX_PDF_PAGES = 500
+
+
 class UnsupportedDocumentError(ValidationFailedError):
     code = "unsupported_document"
 
@@ -64,8 +71,17 @@ def detect_format(filename: str, content: bytes) -> DocumentFormat:
     if fmt == "docx":
         try:
             with zipfile.ZipFile(io.BytesIO(content)) as archive:
-                if "word/document.xml" not in archive.namelist():
+                entries = archive.infolist()
+                if "word/document.xml" not in {e.filename for e in entries}:
                     raise UnsupportedDocumentError("archive is not a Word document")
+                if len(entries) > MAX_DOCX_ENTRIES:
+                    raise UnsupportedDocumentError(
+                        f"archive has more than {MAX_DOCX_ENTRIES} parts"
+                    )
+                if sum(e.file_size for e in entries) > MAX_DOCX_UNCOMPRESSED:
+                    raise UnsupportedDocumentError(
+                        f"document expands beyond {MAX_DOCX_UNCOMPRESSED // 2**20} MiB"
+                    )
         except zipfile.BadZipFile as exc:
             raise UnsupportedDocumentError("file has a .docx extension but is not DOCX") from exc
     if fmt == "md" and b"\x00" in content:
@@ -103,6 +119,8 @@ def load_pdf(content: bytes) -> LoadedDocument:
     items: list[_Line | Block] = []
     try:
         with pdfplumber.open(io.BytesIO(content)) as pdf:
+            if len(pdf.pages) > MAX_PDF_PAGES:
+                raise UnsupportedDocumentError(f"PDF has more than {MAX_PDF_PAGES} pages")
             title = (pdf.metadata or {}).get("Title")
             for number, page in enumerate(pdf.pages, start=1):
                 items.extend(_pdf_page_items(page, number))
