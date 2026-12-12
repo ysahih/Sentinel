@@ -197,13 +197,62 @@ async def _structured[T: BaseModel](
     raise AgentError(f"model output did not match the expected schema: {error}")
 
 
-def _decision_schema(actions: Sequence[str]) -> dict[str, Any]:
-    return {
+def _prefix_refs(node: Any, prefix: str) -> Any:
+    if isinstance(node, dict):
+        return {
+            key: (
+                value.replace("#/$defs/", f"#/$defs/{prefix}")
+                if key == "$ref" and isinstance(value, str)
+                else _prefix_refs(value, prefix)
+            )
+            for key, value in node.items()
+        }
+    if isinstance(node, list):
+        return [_prefix_refs(item, prefix) for item in node]
+    return node
+
+
+def _arguments_schema(
+    tools: Mapping[str, ToolSpec], actions: Sequence[str]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Every argument any allowed tool accepts, all optional, plus their shared definitions.
+
+    Some constrained decoders (Gemini's among them) emit ``{}`` for an object schema that
+    declares no properties, so the argument names must be spelled out. Each tool still
+    validates its own arguments strictly when called.
+    """
+    options: dict[str, list[dict[str, Any]]] = {}
+    defs: dict[str, Any] = {}
+    for name in actions:
+        spec = tools.get(name)
+        if spec is None:
+            continue
+        schema = _prefix_refs(spec.input_schema(), f"{name}__")
+        for def_name, definition in schema.get("$defs", {}).items():
+            defs[f"{name}__{def_name}"] = definition
+        for prop, prop_schema in schema.get("properties", {}).items():
+            if prop_schema not in options.setdefault(prop, []):
+                options[prop].append(prop_schema)
+    properties = {
+        prop: variants[0] if len(variants) == 1 else {"anyOf": variants}
+        for prop, variants in options.items()
+    }
+    arguments = {
+        "type": "object",
+        "description": "Arguments of the chosen tool; leave empty when finishing",
+        "properties": properties,
+    }
+    return arguments, defs
+
+
+def _decision_schema(tools: Mapping[str, ToolSpec], actions: Sequence[str]) -> dict[str, Any]:
+    arguments, defs = _arguments_schema(tools, actions)
+    schema: dict[str, Any] = {
         "type": "object",
         "properties": {
             "thought": {"type": "string", "description": "Short reasoning for this step"},
             "action": {"type": "string", "enum": list(actions)},
-            "arguments": {"type": "object", "description": "Tool arguments"},
+            "arguments": arguments,
             "answer": {
                 "type": "string",
                 "description": f'Complete final answer when action is "{FINISH}", else ""',
@@ -216,6 +265,9 @@ def _decision_schema(actions: Sequence[str]) -> dict[str, Any]:
         },
         "required": ["thought", "action", "arguments", "answer", "evidence"],
     }
+    if defs:
+        schema["$defs"] = defs
+    return schema
 
 
 async def plan_node(state: AgentState, config: RunnableConfig) -> AgentState:
@@ -243,7 +295,9 @@ async def decide_node(state: AgentState, config: RunnableConfig) -> AgentState:
     if exhausted:
         transcript += f'\n\nThe step limit is reached: choose "{FINISH}" now.'
     messages = [Message("system", _system(deps, state["task"])), Message("user", transcript)]
-    decision, usage = await _structured(deps.chat, messages, _Decision, _decision_schema(actions))
+    decision, usage = await _structured(
+        deps.chat, messages, _Decision, _decision_schema(deps.tools, actions)
+    )
     error = None
     if decision.action not in actions:
         error = f"unknown action {decision.action!r}"

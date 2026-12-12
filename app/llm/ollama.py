@@ -13,12 +13,14 @@ def _chat_payload(
     json_schema: dict[str, Any] | None,
     temperature: float,
     stream: bool,
+    num_ctx: int,
+    num_predict: int,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "model": model,
         "messages": [{"role": m.role, "content": m.content} for m in messages],
         "stream": stream,
-        "options": {"temperature": temperature},
+        "options": {"temperature": temperature, "num_ctx": num_ctx, "num_predict": num_predict},
     }
     if json_schema is not None:
         payload["format"] = json_schema
@@ -26,9 +28,15 @@ def _chat_payload(
 
 
 class OllamaChat:
-    def __init__(self, client: JsonHttpClient, model: str) -> None:
+    def __init__(
+        self, client: JsonHttpClient, model: str, num_ctx: int = 8192, num_predict: int = 2048
+    ) -> None:
+        """``num_predict`` bounds a reply: under a JSON grammar a model can otherwise keep
+        emitting tokens until the request times out."""
         self._client = client
         self._model = model
+        self._num_ctx = num_ctx
+        self._num_predict = num_predict
         self.name = f"ollama/{model}"
 
     async def complete(
@@ -40,7 +48,16 @@ class OllamaChat:
     ) -> ChatResult:
         started = time.perf_counter()
         body = await self._client.post(
-            "/api/chat", _chat_payload(self._model, messages, json_schema, temperature, False)
+            "/api/chat",
+            _chat_payload(
+                self._model,
+                messages,
+                json_schema,
+                temperature,
+                False,
+                self._num_ctx,
+                self._num_predict,
+            ),
         )
         return ChatResult(
             content=body["message"]["content"],
@@ -57,7 +74,9 @@ class OllamaChat:
         json_schema: dict[str, Any] | None = None,
         temperature: float = 0.0,
     ) -> AsyncIterator[str]:
-        payload = _chat_payload(self._model, messages, json_schema, temperature, True)
+        payload = _chat_payload(
+            self._model, messages, json_schema, temperature, True, self._num_ctx, self._num_predict
+        )
         async for line in self._client.stream_lines("/api/chat", payload):
             event = json.loads(line)
             if "error" in event:
