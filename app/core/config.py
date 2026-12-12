@@ -60,6 +60,8 @@ class Settings(BaseSettings):
     watch_dir: Path | None = None
     watch_interval_s: float = Field(default=2.0, gt=0)
 
+    web_dist_dir: Path = Path("web/dist")
+
     mcp_http_enabled: bool = True
     mcp_allowed_hosts: list[str] = Field(
         default_factory=lambda: ["127.0.0.1", "127.0.0.1:*", "localhost", "localhost:*", "[::1]:*"]
