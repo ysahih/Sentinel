@@ -1,3 +1,10 @@
+FROM node:22-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web ./
+RUN npm run build
+
 FROM python:3.12-slim AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.5 /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
@@ -13,6 +20,7 @@ FROM python:3.12-slim
 RUN useradd --create-home --uid 1000 sentinel
 WORKDIR /srv
 COPY --from=builder --chown=sentinel:sentinel /srv /srv
+COPY --from=web --chown=sentinel:sentinel /web/dist /srv/web/dist
 ENV PATH="/srv/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 USER sentinel
 EXPOSE 8000

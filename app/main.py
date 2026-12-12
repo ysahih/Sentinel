@@ -11,6 +11,7 @@ from starlette.types import Receive, Scope, Send
 from app import __version__
 from app.agent.tools import CORE_TOOL_NAMES
 from app.api import agent, alerts, chat, documents, health, jobs, packs, webhooks
+from app.api.web import mount_web
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
@@ -66,6 +67,7 @@ def create_app(
     app.include_router(webhooks.router)
     app.include_router(jobs.router)
     app.include_router(alerts.router)
+    mount_web(app, settings.web_dist_dir)
     if settings.mcp_http_enabled:
         app.router.routes.append(Route("/mcp", endpoint=_McpEndpoint(app)))
     return app

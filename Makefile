@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test test-unit cov up down migrate corpus seed worker eval eval-report
+.PHONY: install lint format typecheck test test-unit cov up down migrate corpus seed worker eval eval-report web web-dev e2e
 
 install:
 	uv sync
@@ -49,3 +49,12 @@ eval:
 
 eval-report:
 	uv run python -m app.evals report > docs/eval-results.md
+
+web:
+	cd web && npm ci && npm run build
+
+web-dev:
+	cd web && npm run dev
+
+e2e:
+	cd web && npx playwright test
