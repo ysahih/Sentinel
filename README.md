@@ -31,6 +31,27 @@ make migrate
 uv run uvicorn app.main:create_app --factory --reload
 ```
 
+## Automatic processing and alerts
+
+New documents can also arrive without a manual upload. Every document, whatever its source, is indexed, its fields are extracted, and the pack's alert rules (`match`, `threshold`, `recurrence`) are checked against them.
+
+- **Signed webhooks**: `POST /packs/<pack>/webhooks/documents` with a JSON body `{"filename", "document_type", "content_base64"}` and three headers: `Idempotency-Key`, `X-Sentinel-Timestamp` (Unix seconds) and `X-Sentinel-Signature: sha256=<hex HMAC-SHA256 of "<timestamp>.<body>">`. Requests outside a 5-minute window are refused. Retries with the same key return the original job (200 instead of 202). Webhooks stay disabled until `SENTINEL_WEBHOOK_SECRET` is set.
+- **Watched folder**: files dropped in `<SENTINEL_WATCH_DIR>/<pack>/<document_type>/` are queued once they stop changing.
+- **Worker**: `python -m app.worker` (the Compose `worker` service watches `./inbox`), or `SENTINEL_WORKER_EMBEDDED=true` to run it inside the API. Jobs are retried with backoff when a model provider fails.
+
+```bash
+body='{"filename":"note.md","document_type":"postmortem","content_base64":"'$(base64 < note.md)'"}'
+ts=$(date +%s)
+sig=$(printf '%s.%s' "$ts" "$body" | openssl dgst -sha256 -hmac "$SENTINEL_WEBHOOK_SECRET" | cut -d' ' -f2)
+curl -X POST localhost:8000/packs/it-ops/webhooks/documents -H 'content-type: application/json' \
+  -H "Idempotency-Key: delivery-42" -H "X-Sentinel-Timestamp: $ts" -H "X-Sentinel-Signature: sha256=$sig" \
+  -d "$body"
+curl localhost:8000/jobs/<job id>                       # queued -> running -> succeeded
+curl 'localhost:8000/packs/it-ops/alerts?status=open'   # PATCH /alerts/<id> to acknowledge or resolve
+```
+
+Design notes: [ADR 0005](docs/adr/0005-postgres-job-queue.md).
+
 ## Agent
 
 Each pack exposes its own tools plus three core ones (`search_documents`, `get_document`, `create_alert`). Write tools pause the run until a human approves them.
