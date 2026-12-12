@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 from app.core.auth import ApiToken, Role
 
@@ -75,6 +76,26 @@ class Settings(BaseSettings):
     mcp_allowed_origins: list[str] = Field(
         default_factory=lambda: ["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"]
     )
+
+    @field_validator("database_url")
+    @classmethod
+    def _database_url(cls, value: str) -> str:
+        """Accept a plain libpq URL as hosted Postgres providers print it.
+
+        ``postgresql://…?sslmode=require&channel_binding=require`` becomes
+        ``postgresql+asyncpg://…?ssl=require``: asyncpg names the TLS option ``ssl`` and has no
+        ``channel_binding`` option.
+        """
+        url = make_url(value)
+        if url.drivername in ("postgres", "postgresql"):
+            url = url.set(drivername="postgresql+asyncpg")
+        if url.drivername != "postgresql+asyncpg":
+            return value
+        query = dict(url.query)
+        if "sslmode" in query:
+            query.setdefault("ssl", query.pop("sslmode"))
+        query.pop("channel_binding", None)
+        return url.set(query=query).render_as_string(hide_password=False)
 
     @field_validator("webhook_secret", mode="before")
     @classmethod
