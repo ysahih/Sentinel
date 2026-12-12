@@ -46,6 +46,10 @@ class Ingestor:
         self._chunk_max_tokens = chunk_max_tokens
         self._chunk_overlap_ratio = chunk_overlap_ratio
 
+    @property
+    def session(self) -> AsyncSession:
+        return self._session
+
     async def ingest(
         self,
         pack: Pack,

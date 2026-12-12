@@ -13,7 +13,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.agent.tools import ToolDefinitionError, ToolSpec, collect_tools
 from app.core.errors import AppError
-from app.packs.manifest import PackManifest, ThresholdRule
+from app.packs.manifest import PackManifest, RecurrenceRule, ThresholdRule
 
 MANIFEST_FILE = "pack.yaml"
 DATA_DIR = "data"
@@ -128,7 +128,18 @@ def _load_extraction_model(
             )
         if isinstance(rule, ThresholdRule) and not _is_numeric(properties[rule.field]):
             raise PackLoadError(f"{root}: threshold alert {rule.id!r} needs a numeric field")
+        if isinstance(rule, RecurrenceRule) and rule.date_field is not None:
+            date_prop = properties.get(rule.date_field)
+            if date_prop is None or not _is_date(date_prop):
+                raise PackLoadError(
+                    f"{root}: recurrence alert {rule.id!r} date_field must be a date field"
+                )
     return model
+
+
+def _is_date(prop: dict[str, Any]) -> bool:
+    options = [prop, *prop.get("anyOf", [])]
+    return any(option.get("format") in {"date", "date-time"} for option in options)
 
 
 def _is_numeric(prop: dict[str, Any]) -> bool:

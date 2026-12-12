@@ -12,6 +12,7 @@ from app.ingestion.loaders import EXTENSIONS
 from app.ingestion.pipeline import Ingestor
 from app.llm.factory import build_providers
 from app.packs.registry import PackRegistry
+from app.processing import process_document
 
 logger = logging.getLogger("sentinel.cli")
 
@@ -37,19 +38,22 @@ async def ingest_samples(pack_names: list[str] | None, force: bool = False) -> i
                         chunk_max_tokens=settings.chunk_max_tokens,
                         chunk_overlap_ratio=settings.chunk_overlap_ratio,
                     )
-                    result = await ingestor.ingest(
+                    processed = await process_document(
+                        ingestor,
                         pack,
                         filename=path.name,
                         content=path.read_bytes(),
                         document_type=path.parent.name,
                         force=force,
                     )
+                result = processed.ingest
                 doc = result.document
                 if doc.extraction_status == "failed":
                     failures += 1
+                alerts = f"  alerts={len(processed.alerts)}" if processed.alerts else ""
                 print(
                     f"{pack.name:8} {result.outcome:9} {doc.chunk_count:3} chunks  "
-                    f"extraction={doc.extraction_status:14} {path.name}"
+                    f"extraction={doc.extraction_status:14} {path.name}{alerts}"
                 )
     finally:
         await providers.aclose()
