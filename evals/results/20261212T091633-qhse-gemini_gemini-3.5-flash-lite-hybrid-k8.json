@@ -1,0 +1,198 @@
+{
+ "pack": "qhse",
+ "config": {
+  "mode": "hybrid",
+  "top_k": 8,
+  "rerank": false,
+  "name": "hybrid-k8"
+ },
+ "chat_model": "gemini/gemini-3.5-flash-lite",
+ "embedding_model": "ollama/bge-m3",
+ "duration_s": 265.5,
+ "suites": {
+  "agent": {
+   "metrics": {
+    "n": 8,
+    "success_rate": 0.875,
+    "completed_rate": 1.0,
+    "tool_selection_accuracy": 1.0,
+    "approval_accuracy": 0.875,
+    "fact_recall": 1.0,
+    "grounded_rate": 1.0,
+    "avg_steps": 9.75,
+    "latency_p50_ms": 24378.2,
+    "latency_p95_ms": 65551.8
+   },
+   "items": [
+    {
+     "id": "qhse-agent-01",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_procedure_outdated"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Procedure PRO-SST-01 is not fully compliant with regulation REG-01 and is considered outdated. Below are the identified gaps:\n\n1. Anchor Points Inspection Frequency\n- Requirement (REG-01): Anchor points must be verified by a competent person at least once every twelve months.\n- Observed (PRO-SST-01): The procedure states that anchor points are checked every 24 months.\n- Severity: High\n\n2. Harness Check Recording\n- Requirement (REG-01): Harness verification must be recorded in a daily use register indicating the date, equipment, and person who performed the check.\n- Observed (PRO-SST-01): The procedure only requires a visual check by the user before each use without mentioning a daily use register recording the specific details.\n- Severity: Medium\n\n3. Training Renewal Frequency\n- Requirement (REG-01): Training on working at heights and personal fall protection equipment must be renewed at least every three years.\n- Observed (PRO-SST-01): The procedure states that training is renewed every 5 years.\n- Severity: High",
+     "latency_ms": 19424.1,
+     "input_tokens": 4899,
+     "output_tokens": 475
+    },
+    {
+     "id": "qhse-agent-02",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Comparison between incident INC-2026-012 and procedure PRO-SST-01 revealed the following non-conformities:\n\n1. Absence of Work Permit\n- Requirement (PRO-SST-01): \"Un permis de travail en hauteur est obligatoire pour toute intervention entrant dans le domaine d'application. Il est signé par le chef d'équipe et par l'animateur HSE du site avant le début de l'intervention, et il précise le moyen d'accès, les protections et le plan de sauvetage.\"\n- Observed Deviation (INC-2026-012): No work at height permit had been established for the intervention.\n\n2. Proceeding despite unavailable collective protection\n- Requirement (PRO-SST-01): \"Si le moyen collectif prévu est indisponible, l'intervention est reportée.\"\n- Observed Deviation (INC-2026-012): The intervention was not postponed despite the unavailability of the platform (nacelle).\n\n3. Use of uncertified anchor point\n- Requirement (PRO-SST-01): \"L'accrochage se fait uniquement sur un point d'ancrage certifié et identifié (plaque signalétique).\"\n- Observed Deviation (INC-2026-012): The technician used a step stool placed on a walkway and attached their harness to a neighboring shelving tube, which is not a certified anchor point.\n\n4. Working alone at height without a permanent supervisor\n- Requirement (PRO-SST-01): \"Aucune intervention en hauteur n'est réalisée seul : un surveillant reste présent pendant toute la durée de l'intervention.\"\n- Observed Deviation (INC-2026-012): The colleague providing supervision left the area for another task, leaving the technician alone at the time of the fall.",
+     "latency_ms": 24378.2,
+     "input_tokens": 5231,
+     "output_tokens": 657
+    },
+    {
+     "id": "qhse-agent-03",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Voici les incidents enregistrés sur le site de Montclar pour l'année 2026 :\n\n1. **INC-2026-019** (Date : 22/04/2026) : Écrasement de la main sur presse plieuse - Montclar (Gravité : 3, Catégorie : machinery, Arrêt de travail : oui, ID document : `3e294e85-14c9-418c-ab7a-af8fb0f2804a`).\n2. **INC-2026-041** (Date : 30/09/2026) : Slip on oil leak near press P-07 - Montclar (Gravité : 1, Catégorie : slip_trip, Arrêt de travail : non, ID document : `5ee8fdaf-c859-4f58-89ab-5aebbe5e2392`).",
+     "latency_ms": 17604.2,
+     "input_tokens": 4085,
+     "output_tokens": 422
+    },
+    {
+     "id": "qhse-agent-04",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure",
+      "search_documents",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 20,
+     "answer": "Based on procedure PRO-SST-01 section 3.1, a work-at-height permit is mandatory for any work in scope and must be signed by the team leader and site HSE officer before work starts. As identified in accident INC-2026-012 and audit AUD-2026-01, work-at-height permits are frequently missing. CAPA draft: Gap: Missing work-at-height permit prior to commencing work, breaching PRO-SST-01 section 3.1. Owner Role: Team Leader and Site HSE Officer. Deadline: Immediate / Within 5 working days. Justification: Ensuring prior authorization and signatures prevents unverified and high-risk operations at height.",
+     "latency_ms": 61444.7,
+     "input_tokens": 22503,
+     "output_tokens": 1195
+    },
+    {
+     "id": "qhse-agent-05",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Comparing accident INC-2026-019 with the lockout procedure PRO-SST-02 reveals the following non-conformities:\n\n1. Lack of Machine Lockout / Energy Isolation\n- Procedure Clause: Toute intervention de maintenance, de réglage, de nettoyage ou de déblocage sur une machine ou une installation impose la consignation de toutes les énergies (électrique, hydraulique, pneumatique, mécanique, thermique).\n- Deviation: The machine was not locked out during an intervention to clear a jam, with no padlock applied and residual hydraulic pressure not purged.\n\n2. Failure to Dissipate Residual Energies\n- Procedure Clause: Dissiper les énergies résiduelles : purge de la pression hydraulique et pneumatique, mise en position basse ou calage des éléments mobiles (vérins, coulisseaux).\n- Deviation: Residual hydraulic pressure was not purged and the actuator (vérin) was not blocked/propped up.\n\n3. Unauthorized Personnel Performing Lockout\n- Procedure Clause: Seul un intervenant titulaire de l'habilitation « consignation » délivrée par le site peut consigner. Les intérimaires et les nouveaux arrivants ne peuvent pas consigner avant d'avoir suivi la formation et reçu l'habilitation.\n- Deviation: The temporary maintenance technician who intervened had not received the lockout authorization (habilitation consignation).\n\n4. Missing Weekly Equipment Checks\n- Procedure Clause: Le chef d'équipe vérifie le contenu de l'armoire chaque semaine.\n- Deviation: The weekly cabinet check had not been performed since February.",
+     "latency_ms": 22800.2,
+     "input_tokens": 5156,
+     "output_tokens": 546
+    },
+    {
+     "id": "qhse-agent-06",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_procedure_outdated"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "La procédure PRO-SST-03 (\"Manipulation des produits chimiques\", effective le 2022-11-02) n'est **pas conforme** à la directive REG-02 (\"Directive 2026/14 on the protection of workers from chemical agents\", applicable le 2026-07-01). La procédure précède la directive et présente les écarts suivants :\n\n1. **Registre individuel d'exposition (Sévérité : Élevée)**\n   - *Exigence REG-02* : L'employeur doit tenir un registre individuel d'exposition pour chaque travailleur exposé à des agents corrosifs ou CMR, consignant l'agent, la tâche, la durée et chaque exposition accidentelle, mis à jour après chaque accident et conservé pendant 40 ans pour les agents CMR.\n   - *Constat PRO-SST-03* : La procédure interne ne mentionne pas la tenue d'un registre individuel d'exposition pour les travailleurs exposés à des agents corrosifs ou CMR.\n\n2. **Révision des fiches de données de sécurité (Sévérité : Moyenne)**\n   - *Exigence REG-02* : Les fiches de données de sécurité doivent être disponibles au poste de travail et révisées par l'employeur dans les 12 mois suivant toute mise à jour du fournisseur. La révision doit être consignée.\n   - *Constat PRO-SST-03* : La procédure exige la mise à disposition de la dernière version de la FDS au poste de travail, mais n'impose pas à l'employeur de la réviser dans les 12 mois ni d'enregistrer cette révision.\n\n3. **Conservation des registres de tests des douches et lave-œil (Sévérité : Faible)**\n   - *Exigence REG-02* : Les registres de tests des douches d'urgence et lave-œil doivent être conservés pendant 3 ans.\n   - *Constat PRO-SST-03* : La procédure spécifie des tests hebdomadaires consignés sur une fiche de contrôle à proximité, mais omet de préciser l'obligation de conserver ces registres pendant 3 ans.\n\n4. **Formation spécifique et recyclage (Sévérité : Élevée)**\n   - *Exigence REG-02* : Les travailleurs manipulant des agents corrosifs ou CMR doivent recevoir une formation spécifique avant leur première affectation ainsi qu'une formation de recyclage annuelle.\n   - *Constat PRO-SST-03* : La procédure ne mentionne que la formation initiale lors de l'intégration au poste et omet le recyclage annuel obligatoire.",
+     "latency_ms": 24749.4,
+     "input_tokens": 4999,
+     "output_tokens": 876
+    },
+    {
+     "id": "qhse-agent-07",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": false,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": false,
+     "steps": 20,
+     "answer": "Comparison of incident INC-2026-033 with procedure PRO-QUA-01 reveals the following non-conformities:\n1. Tagged products left in a flow area: Tagged parts were left on pallets at the end of the line because the quarantine area was full, and no temporary zone marked with red tape was set up, breaching PRO-QUA-01 clause requiring movement to quarantine within 1 hour or creation of a temporary zone.\n2. Delayed NC registration: The NC register entry was made about 40 hours after detection, breaching the 24-hour requirement in PRO-QUA-01.\n3. Shipment of red-tagged products: Red-tagged parts were shipped to the customer, and shipping staff failed to check for red tags before loading, breaching PRO-QUA-01 clause stating products in quarantine or carrying a red tag must not be shipped.\n4. Delayed customer notification: Customer notification was sent 3 days after the shipment was confirmed, breaching the 48-hour notification requirement in PRO-QUA-01.",
+     "latency_ms": 65551.8,
+     "input_tokens": 24422,
+     "output_tokens": 1780
+    },
+    {
+     "id": "qhse-agent-08",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents",
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 8,
+     "answer": "Au cours du second semestre 2026, un seul incident de gravité 3 ou plus a eu lieu :\n\n- **INC-2026-048** : Chute d'une échelle lors d'un inventaire sur le site de Hautval (Date : 12/11/2026, Gravité : 3, Avec arrêt de travail).",
+     "latency_ms": 29582.1,
+     "input_tokens": 6117,
+     "output_tokens": 554
+    }
+   ]
+  }
+ }
+}

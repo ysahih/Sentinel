@@ -1,0 +1,222 @@
+{
+ "pack": "qhse",
+ "config": {
+  "mode": "hybrid",
+  "top_k": 8,
+  "rerank": false,
+  "name": "hybrid-k8"
+ },
+ "chat_model": "ollama/qwen2.5:7b-instruct",
+ "embedding_model": "ollama/bge-m3",
+ "duration_s": 2760.1,
+ "suites": {
+  "agent": {
+   "metrics": {
+    "n": 8,
+    "success_rate": 0.5,
+    "completed_rate": 0.75,
+    "tool_selection_accuracy": 0.875,
+    "approval_accuracy": 0.875,
+    "fact_recall": 0.6154,
+    "grounded_rate": 0.375,
+    "avg_steps": 13.25,
+    "latency_p50_ms": 118921.8,
+    "latency_p95_ms": 920025.0
+   },
+   "items": [
+    {
+     "id": "qhse-agent-01",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_procedure_outdated"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "The procedure PRO-SST-01 is not compliant with regulation REG-01. The following gaps have been identified and require corrective actions:\n\n1. **Anchor Point Verification**: The regulation requires that anchor points for fall protection equipment be inspected by a competent person at least once every 12 months. The procedure states that anchor points are inspected by a competent body every 24 months. This is a high severity gap as it could lead to potential safety hazards.\n\n2. **Worker Training**: The regulation mandates that worker training on fall protection equipment be renewed at least every three years. The procedure indicates that training is renewed every five years, which is also a high severity gap as it may compromise the competence of workers.\n\nTo address these gaps, the following corrective actions are proposed:\n\n1. **Anchor Point Verification**: Schedule anchor point inspections every 12 months and document the results in a register accessible to the labor inspection.\n\n2. **Worker Training**: Develop a training program that ensures worker training is renewed every three years, and document the training sessions in a comprehensive record.",
+     "latency_ms": 46833.9,
+     "input_tokens": 4626,
+     "output_tokens": 444
+    },
+    {
+     "id": "qhse-agent-02",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": false,
+     "success": true,
+     "steps": 20,
+     "answer": "The comparison between incident INC-2026-012 and procedure PRO-SST-01 revealed the following deviations:\n\n1. **Requirement**: A permit for work at height is mandatory for all interventions. It must be signed by the team leader and the HSE site coordinator before the start of the intervention, and it should specify the access method, protective measures, and rescue plan.\n   - **Observed**: No permit for work at height was established for the intervention.\n   - **Severity**: High\n   - **Reference**: PRO-SST-01 Travail en hauteur, page 1, quote: 'Un permis de travail en hauteur est obligatoire pour toute intervention entrant dans le domaine d'application.'\n   - **Evidence**: INC-2026-012 Chute de hauteur lors de la maintenance du pont roulant - Bellerive, page 1, quote: 'Aucun permis de travail en hauteur n'avait été établi pour l'intervention.'\n\n2. **Requirement**: Collective protection (guardrails, elevated platform, scaffolding) is always prioritized. Personal fall protection equipment is only authorized when collective protection is technically impossible. If the planned collective means are unavailable, the intervention should be postponed.\n   - **Observed**: The intervention was not postponed despite the unavailability of the elevated platform.\n   - **Severity**: High\n   - **Reference**: PRO-SST-01 Travail en hauteur, page 1, quote: 'Les protections collectives (garde-corps, nacelle élévatrice, échafaudage) sont toujours prioritaires. Si le moyen collectif prévu est indisponible, l'intervention est reportée.'\n   - **Evidence**: INC-2026-012 Chute de hauteur lors de la maintenance du pont roulant - Bellerive, page 1, quote: 'L'intervention n'a pas été reportée malgré l'indisponibilité de la nacelle.'\n\n3. **Requirement**: The harness must be visually inspected by the user before each use.\n   - **Observed**: The technician did not visually inspect his harness before use.\n   - **Severity**: Medium\n   - **Reference**: PRO-SST-01 Travail en hauteur, page 1, quote: 'Le harnais fait l'objet d'une vérification visuelle par l'utilisateur avant chaque usage.'\n   - **Evidence**: INC-2026-012 Chute de hauteur lors de la maintenance du pont roulant - Bellerive, page 1, quote: 'Le technicien a utilisé un harnais sans vérification préalable.'\n\n4. **Requirement**: Attachment is done only on certified and identified anchorage points (signage plate).\n   - **Observed**: The technician attached his harness to a rack tube, which is not a certified anchorage point.\n   - **Severity**: High\n   - **Reference**: PRO-SST-01 Travail en hauteur, page 1, quote: 'L'accrochage se fait uniquement sur un point d'ancrage certifié et identifié (plaque signalétique).'\n   - **Evidence**: INC-2026-012 Chute de hauteur lors de la maintenance du pont roulant - Bellerive, page 1, quote: 'Le technicien était seul au moment de la chute. Le tube de rayonnage n'est pas un point d'ancrage certifié.'",
+     "latency_ms": 118921.8,
+     "input_tokens": 26152,
+     "output_tokens": 1818
+    },
+    {
+     "id": "qhse-agent-03",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Les incidents survenus au site de Montclar en 2026 sont les suivants : \n\n1. **INC-2026-019** : Écrasement de la main sur presse plieuse le 22 avril 2026. Ce rapport est lié au document **INC-2026-019-montclar-presse-plieuse.pdf**.\n\n2. **INC-2026-041** : Slip sur une fuite d'huile près de la presse P-07 le 30 septembre 2026. Ce rapport est lié au document **INC-2026-041-montclar-slip-near-miss.pdf**.",
+     "latency_ms": 20176.1,
+     "input_tokens": 4030,
+     "output_tokens": 386
+    },
+    {
+     "id": "qhse-agent-04",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "compare_incident_to_procedure",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 20,
+     "answer": "CAPA Plan for Missing Work-at-Height Permit in Accident INC-2026-048:\n\n1. **Owner Role**: QHSE Manager\n2. **Deadline**: 2026-04-30\n3. **Corrective Actions**:\n   - Ensure all work-at-height activities have a signed work-at-height permit before commencing.\n   - Train all staff on the importance of obtaining and maintaining a work-at-height permit.\n   - Conduct a review of all existing permits to ensure they are up-to-date and valid.\n4. **Preventive Actions**:\n   - Implement a system to check and verify the availability of work-at-height permits before any work begins.\n   - Develop and distribute a checklist for supervisors to ensure all necessary permits are obtained.\n5. **Verification**:\n   - Conduct a follow-up inspection to ensure compliance with the new procedures.\n   - Document the findings and report to the QHSE Committee.\n\nVerification of the plan will be conducted by the QHSE Manager and reported to the QHSE Committee by 2026-04-30.",
+     "latency_ms": 90296.2,
+     "input_tokens": 26643,
+     "output_tokens": 1264
+    },
+    {
+     "id": "qhse-agent-05",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa",
+      "draft_capa"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 2,
+     "grounded": false,
+     "success": false,
+     "steps": 20,
+     "answer": "The comparison between the accident INC-2026-019 and the lockout procedure PRO-SST-02 identified several non-conformities. The corrective and preventive actions are as follows: \n\n**Corrective Action: Corrective Action**\n- **Owner Role:** Maintenance Manager\n- **Deadline:** 2027-01-12\n- **Justification:** To ensure all energy sources are properly consigned before any maintenance, adjustment, cleaning, or unlocking activities on machines or installations, as required by the procedure PRO-SST-02 Consignation des énergies (LOTO). This action aims to address the immediate cause of non-compliance with the procedure by implementing a more robust training program for all maintenance personnel and operators. The training will emphasize the importance of following the LOTO procedure and the consequences of non-compliance. The training will be conducted within the first 30 days of the corrective action and will be mandatory for all relevant staff members. A follow-up assessment will be conducted to ensure that all personnel are aware of their responsibilities and the correct procedures to follow. The effectiveness of the training will be evaluated 90 days after its implementation to ensure that the training has been effective in preventing future incidents of non-compliance with the LOTO procedure.\n\n**Preventive Action: Preventive Action**\n- **Owner Role:** Safety Officer\n- **Deadline:** 2027-03-12\n- **Justification:** To prevent the recurrence of incidents where the LOTO procedure is not followed, a comprehensive review and update of the LOTO procedure will be conducted. This will include adding more detailed steps and checklists to ensure that all energy sources are properly consigned. The updated procedure will be distributed to all relevant departments and staff members, and a training session will be organized to ensure that all personnel are familiar with the new procedure. The effectiveness of the updated procedure and the training will be evaluated 90 days after implementation to ensure that the risk of non-compliance is significantly reduced. The review and update of the LOTO procedure will be conducted within the first 60 days of the preventive action, and the training session will be conducted within the first 90 days of the preventive action.",
+     "latency_ms": 170926.4,
+     "input_tokens": 26287,
+     "output_tokens": 1640
+    },
+    {
+     "id": "qhse-agent-06",
+     "status": "failed",
+     "error": "language model unavailable: provider unreachable: ",
+     "tools_called": [
+      "check_procedure_outdated",
+      "compare_incident_to_procedure"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 0,
+     "facts_total": 2,
+     "grounded": false,
+     "success": false,
+     "steps": 5,
+     "answer": "",
+     "latency_ms": 762696.0,
+     "input_tokens": 4759,
+     "output_tokens": 274
+    },
+    {
+     "id": "qhse-agent-07",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure",
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "search_documents"
+     ],
+     "tools_ok": false,
+     "approval_requested": false,
+     "approval_ok": false,
+     "facts_matched": 0,
+     "facts_total": 1,
+     "grounded": false,
+     "success": false,
+     "steps": 20,
+     "answer": "Based on the incident report INC-2026-033, there are several non-conformities with the Quality Procedure PRO-QUA-01. The incident report states that the quality control process was not followed, which breaches clause 3.2 of the procedure. Additionally, the incident report mentions that the sample testing was not conducted according to the specified standards, which breaches clause 4.1 of the procedure. These non-conformities have led to a potential risk of product quality issues. A high-severity alert is raised for the Group Quality Director to address these issues.",
+     "latency_ms": 630243.2,
+     "input_tokens": 14000,
+     "output_tokens": 1100
+    },
+    {
+     "id": "qhse-agent-08",
+     "status": "failed",
+     "error": "language model unavailable: provider unreachable: ",
+     "tools_called": [
+      "list_incidents",
+      "list_incidents",
+      "list_incidents",
+      "get_document"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 0,
+     "facts_total": 1,
+     "grounded": false,
+     "success": false,
+     "steps": 9,
+     "answer": "",
+     "latency_ms": 920025.0,
+     "input_tokens": 6509,
+     "output_tokens": 479
+    }
+   ]
+  }
+ }
+}

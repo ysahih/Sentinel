@@ -1,0 +1,1027 @@
+{
+ "pack": "qhse",
+ "config": {
+  "mode": "hybrid",
+  "top_k": 8,
+  "rerank": false,
+  "name": "hybrid-k8"
+ },
+ "chat_model": "gemini/gemini-3.5-flash-lite",
+ "embedding_model": "ollama/bge-m3",
+ "duration_s": 609.9,
+ "suites": {
+  "qa": {
+   "metrics": {
+    "n": 26,
+    "accuracy": 0.9231,
+    "answerable_accuracy": 0.9,
+    "refusal_accuracy": 1.0,
+    "false_refusal_rate": 0.05,
+    "fact_recall": 0.9,
+    "retrieval_recall_at_k": 0.95,
+    "citation_validity": 1.0,
+    "cited_expected_source": 1.0,
+    "grounded_rate": 1.0,
+    "accuracy_by_language": {
+     "en": 0.9286,
+     "fr": 0.9167
+    },
+    "latency_p50_ms": 6011.8,
+    "latency_p95_ms": 12003.5,
+    "avg_input_tokens": 1539.1154,
+    "avg_output_tokens": 99.3077
+   },
+   "items": [
+    {
+     "id": "qhse-qa-01",
+     "language": "fr",
+     "answerable": true,
+     "rank": 5,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "La non-conformité doit être enregistrée dans le registre NC du système de management de la qualité dans les 24 heures suivant sa détection.",
+     "cited": [
+      "PRO-QUA-01-nonconforming-product.docx"
+     ],
+     "latency_ms": 2416.0,
+     "input_tokens": 1601,
+     "output_tokens": 110
+    },
+    {
+     "id": "qhse-qa-02",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Red-tagged nonconforming products must be moved to the quarantine area within 1 hour [S1].",
+     "cited": [
+      "PRO-QUA-01-nonconforming-product.docx"
+     ],
+     "latency_ms": 6011.8,
+     "input_tokens": 1649,
+     "output_tokens": 123
+    },
+    {
+     "id": "qhse-qa-03",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "If nonconforming product may have been shipped, the customer must be notified within 48 hours of this being known.",
+     "cited": [
+      "PRO-QUA-01-nonconforming-product.docx"
+     ],
+     "latency_ms": 5849.4,
+     "input_tokens": 1632,
+     "output_tokens": 106
+    },
+    {
+     "id": "qhse-qa-04",
+     "language": "en",
+     "answerable": true,
+     "rank": 2,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "An 8D analysis must be closed within 10 working days [S2].",
+     "cited": [
+      "PRO-QUA-01-nonconforming-product.docx"
+     ],
+     "latency_ms": 5931.7,
+     "input_tokens": 1543,
+     "output_tokens": 110
+    },
+    {
+     "id": "qhse-qa-05",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Une intervention relève de la procédure de travail en hauteur à partir de 1,5 m au-dessus du sol ou d'un niveau stable, sans protection collective permanente [S4].",
+     "cited": [
+      "PRO-SST-01-travail-en-hauteur.docx"
+     ],
+     "latency_ms": 6157.4,
+     "input_tokens": 1294,
+     "output_tokens": 141
+    },
+    {
+     "id": "qhse-qa-06",
+     "language": "fr",
+     "answerable": true,
+     "rank": 2,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Si la nacelle élévatrice prévue pour un travail en hauteur est indisponible, l'intervention doit être reportée.",
+     "cited": [
+      "PRO-SST-01-travail-en-hauteur.docx"
+     ],
+     "latency_ms": 6236.4,
+     "input_tokens": 1660,
+     "output_tokens": 95
+    },
+    {
+     "id": "qhse-qa-07",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "According to procedure PRO-SST-01, anchor points are inspected by a competent organization every 24 months, and the control dates are recorded in the site's anchor point register.",
+     "cited": [
+      "PRO-SST-01-travail-en-hauteur.docx"
+     ],
+     "latency_ms": 5793.7,
+     "input_tokens": 1516,
+     "output_tokens": 134
+    },
+    {
+     "id": "qhse-qa-08",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Une personne suspendue dans son harnais doit pouvoir être secourue en moins de 15 minutes, selon la procédure de l'entreprise [S1].",
+     "cited": [
+      "PRO-SST-01-travail-en-hauteur.docx"
+     ],
+     "latency_ms": 5891.5,
+     "input_tokens": 1490,
+     "output_tokens": 119
+    },
+    {
+     "id": "qhse-qa-09",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Non, l'arrêt par le bouton d'arrêt ou l'arrêt d'urgence ne constitue pas une consignation [S1].",
+     "cited": [
+      "PRO-SST-02-consignation-loto.docx"
+     ],
+     "latency_ms": 5953.3,
+     "input_tokens": 1597,
+     "output_tokens": 106
+    },
+    {
+     "id": "qhse-qa-10",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "La douche de sécurité et le lave-œil doivent être accessibles en moins de 10 secondes (ce qui correspond à environ 15 mètres) depuis chaque poste utilisant des produits corrosifs.",
+     "cited": [
+      "PRO-SST-03-produits-chimiques.docx"
+     ],
+     "latency_ms": 6193.9,
+     "input_tokens": 1420,
+     "output_tokens": 127
+    },
+    {
+     "id": "qhse-qa-11",
+     "language": "en",
+     "answerable": true,
+     "rank": 2,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Under procedure PRO-SST-03, safety showers and eyewash stations must be tested weekly.",
+     "cited": [
+      "PRO-SST-03-produits-chimiques.docx"
+     ],
+     "latency_ms": 5846.5,
+     "input_tokens": 1401,
+     "output_tokens": 104
+    },
+    {
+     "id": "qhse-qa-12",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "A severity 4 incident must be notified to the Group HSE Director within 4 hours [S1].",
+     "cited": [
+      "PRO-SST-04-incident-reporting.docx"
+     ],
+     "latency_ms": 12198.6,
+     "input_tokens": 1317,
+     "output_tokens": 107
+    },
+    {
+     "id": "qhse-qa-13",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Les actions correctives et préventives (CAPA) doivent être définies dans les 30 jours suivant l'incident [S1].",
+     "cited": [
+      "PRO-SST-04-incident-reporting.docx"
+     ],
+     "latency_ms": 5735.0,
+     "input_tokens": 1596,
+     "output_tokens": 98
+    },
+    {
+     "id": "qhse-qa-14",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Regulation REG-01 requires anchor points intended for personal protective equipment against falls to be inspected by a competent person at least once every twelve months.",
+     "cited": [
+      "REG-01-arrete-travaux-en-hauteur-2026.md"
+     ],
+     "latency_ms": 6070.3,
+     "input_tokens": 1651,
+     "output_tokens": 121
+    },
+    {
+     "id": "qhse-qa-15",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "The REG-02 directive applies from 2026-07-01 [S1].",
+     "cited": [
+      "REG-02-chemical-agents-directive-2026.md"
+     ],
+     "latency_ms": 5910.0,
+     "input_tokens": 1415,
+     "output_tokens": 94
+    },
+    {
+     "id": "qhse-qa-16",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Selon REG-02, les relevés de test des douches de sécurité doivent être conservés pendant 3 ans [S1].",
+     "cited": [
+      "REG-02-chemical-agents-directive-2026.md"
+     ],
+     "latency_ms": 6168.7,
+     "input_tokens": 1402,
+     "output_tokens": 93
+    },
+    {
+     "id": "qhse-qa-17",
+     "language": "en",
+     "answerable": true,
+     "rank": null,
+     "found": false,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 1,
+     "citations_valid": 0,
+     "citations_dropped": 0,
+     "cited_expected": false,
+     "correct": false,
+     "answer": "I could not find this information in the documents.",
+     "cited": [],
+     "latency_ms": 11952.8,
+     "input_tokens": 1691,
+     "output_tokens": 57
+    },
+    {
+     "id": "qhse-qa-18",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "The shipment of nonconforming brackets (INC-2026-033) cost 18,600 EUR, which includes sorting at the customer site, 800 replacement parts, and a 2-hour line-stop penalty.",
+     "cited": [
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf"
+     ],
+     "latency_ms": 6071.5,
+     "input_tokens": 1835,
+     "output_tokens": 141
+    },
+    {
+     "id": "qhse-qa-19",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": false,
+     "answer": "La non-conformité majeure relevée par l'audit AUD-2026-01 concerne la maîtrise du risque de chute de hauteur, qui est jugée insuffisante comme l'a montré l'accident INC-2026-012.",
+     "cited": [
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf"
+     ],
+     "latency_ms": 12003.5,
+     "input_tokens": 1559,
+     "output_tokens": 186
+    },
+    {
+     "id": "qhse-qa-20",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Corrective action plans for audit AUD-2026-02 must be sent to CertiNorm within 60 days.",
+     "cited": [
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf"
+     ],
+     "latency_ms": 6096.9,
+     "input_tokens": 1535,
+     "output_tokens": 106
+    },
+    {
+     "id": "qhse-qa-21",
+     "language": "fr",
+     "answerable": false,
+     "rank": null,
+     "found": false,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 0,
+     "cited_expected": null,
+     "correct": true,
+     "answer": "Je n'ai pas trouvé cette information dans les documents.",
+     "cited": [],
+     "latency_ms": 5629.7,
+     "input_tokens": 1513,
+     "output_tokens": 52
+    },
+    {
+     "id": "qhse-qa-22",
+     "language": "en",
+     "answerable": false,
+     "rank": null,
+     "found": false,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 0,
+     "cited_expected": null,
+     "correct": true,
+     "answer": "I could not find this information in the documents.",
+     "cited": [],
+     "latency_ms": 5955.5,
+     "input_tokens": 1532,
+     "output_tokens": 48
+    },
+    {
+     "id": "qhse-qa-23",
+     "language": "fr",
+     "answerable": false,
+     "rank": null,
+     "found": false,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 0,
+     "cited_expected": null,
+     "correct": true,
+     "answer": "Je n'ai pas trouvé cette information dans les documents.",
+     "cited": [],
+     "latency_ms": 6231.2,
+     "input_tokens": 1752,
+     "output_tokens": 54
+    },
+    {
+     "id": "qhse-qa-24",
+     "language": "en",
+     "answerable": false,
+     "rank": null,
+     "found": false,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 0,
+     "cited_expected": null,
+     "correct": true,
+     "answer": "I could not find this information in the documents.",
+     "cited": [],
+     "latency_ms": 5942.0,
+     "input_tokens": 1605,
+     "output_tokens": 56
+    },
+    {
+     "id": "qhse-qa-25",
+     "language": "en",
+     "answerable": false,
+     "rank": null,
+     "found": false,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 0,
+     "cited_expected": null,
+     "correct": true,
+     "answer": "I could not find this information in the documents.",
+     "cited": [],
+     "latency_ms": 7645.2,
+     "input_tokens": 1324,
+     "output_tokens": 46
+    },
+    {
+     "id": "qhse-qa-26",
+     "language": "fr",
+     "answerable": false,
+     "rank": null,
+     "found": false,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 0,
+     "cited_expected": null,
+     "correct": true,
+     "answer": "Je n'ai pas trouvé cette information dans les documents.",
+     "cited": [],
+     "latency_ms": 6047.0,
+     "input_tokens": 1487,
+     "output_tokens": 48
+    }
+   ]
+  },
+  "agent": {
+   "metrics": {
+    "n": 8,
+    "success_rate": 0.25,
+    "completed_rate": 1.0,
+    "tool_selection_accuracy": 0.75,
+    "approval_accuracy": 0.875,
+    "fact_recall": 0.3077,
+    "grounded_rate": 0.25,
+    "avg_steps": 16.5,
+    "latency_p50_ms": 59897.1,
+    "latency_p95_ms": 66236.0
+   },
+   "items": [
+    {
+     "id": "qhse-agent-01",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 0,
+     "facts_total": 2,
+     "grounded": false,
+     "success": false,
+     "steps": 20,
+     "answer": "The check for procedure PRO-SST-01 against regulation REG-01 could not be completed because the tool calls failed due to missing arguments.",
+     "latency_ms": 60436.0,
+     "input_tokens": 15343,
+     "output_tokens": 764
+    },
+    {
+     "id": "qhse-agent-02",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 0,
+     "facts_total": 2,
+     "grounded": false,
+     "success": false,
+     "steps": 20,
+     "answer": "The comparison between incident INC-2026-012 and procedure PRO-SST-01 could not be completed because the required tool calls failed due to missing arguments before reaching the step limit.",
+     "latency_ms": 66236.0,
+     "input_tokens": 15419,
+     "output_tokens": 873
+    },
+    {
+     "id": "qhse-agent-03",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Voici la liste des incidents enregistrés pour le site de Montclar en 2026 :\n- **INC-2026-019** (2026-04-22) : Écrasement de la main sur presse plieuse (Gravité : 3, Avec arrêt de travail).\n- **INC-2026-041** (2026-09-30) : Slip on oil leak near press P-07 (Gravité : 1, Sans arrêt de travail).",
+     "latency_ms": 17764.1,
+     "input_tokens": 4689,
+     "output_tokens": 371
+    },
+    {
+     "id": "qhse-agent-04",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure",
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "search_documents",
+      "search_documents"
+     ],
+     "tools_ok": false,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": false,
+     "success": false,
+     "steps": 20,
+     "answer": "The step limit was reached before the tools could successfully execute. To draft a CAPA plan for the missing work-at-height permit in accident INC-2026-048, please ensure the correct procedure ID is provided to compare the incident against the relevant procedure, and subsequently use the draft_capa tool specifying the gap.",
+     "latency_ms": 60166.2,
+     "input_tokens": 14334,
+     "output_tokens": 1946
+    },
+    {
+     "id": "qhse-agent-05",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 0,
+     "facts_total": 2,
+     "grounded": false,
+     "success": false,
+     "steps": 20,
+     "answer": "The step limit was reached before the comparison tool could be successfully executed with arguments. Therefore, no deviations or CAPAs could be retrieved for incident INC-2026-019 and procedure PRO-SST-02.",
+     "latency_ms": 59573.4,
+     "input_tokens": 15849,
+     "output_tokens": 828
+    },
+    {
+     "id": "qhse-agent-06",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated",
+      "check_procedure_outdated"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 0,
+     "facts_total": 2,
+     "grounded": false,
+     "success": false,
+     "steps": 20,
+     "answer": "La limite d'étapes a été atteinte avant d'obtenir les observations nécessaires via l'outil check_procedure_outdated. Veuillez relancer la tâche avec les arguments corrects pour la procédure PRO-SST-03 et la régulation REG-02.",
+     "latency_ms": 59897.1,
+     "input_tokens": 15365,
+     "output_tokens": 809
+    },
+    {
+     "id": "qhse-agent-07",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure",
+      "compare_incident_to_procedure"
+     ],
+     "tools_ok": false,
+     "approval_requested": false,
+     "approval_ok": false,
+     "facts_matched": 0,
+     "facts_total": 1,
+     "grounded": false,
+     "success": false,
+     "steps": 20,
+     "answer": "The step limit was reached before the comparison tool could be successfully executed with arguments. Therefore, the comparison between incident INC-2026-033 and procedure PRO-QUA-01 could not be performed, and the alert could not be raised.",
+     "latency_ms": 60201.2,
+     "input_tokens": 15777,
+     "output_tokens": 786
+    },
+    {
+     "id": "qhse-agent-08",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Au cours du second semestre 2026, un seul incident de gravité 3 ou plus a eu lieu :\n\n- **INC-2026-048** (Date : 12/11/2026, Site : Hautval, Gravité : 3) : Chute d'une échelle lors d'un inventaire (avec arrêt de travail) [2].",
+     "latency_ms": 18238.8,
+     "input_tokens": 4858,
+     "output_tokens": 455
+    }
+   ]
+  },
+  "extraction": {
+   "metrics": {
+    "n": 6,
+    "field_accuracy": 1.0,
+    "document_exact_match": 1.0,
+    "failures": 0,
+    "latency_p50_ms": 5897.9
+   },
+   "items": [
+    {
+     "id": "qhse-ext-01",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "report_id": {
+       "expected": "INC-2026-012",
+       "actual": "INC-2026-012",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-03-17",
+       "actual": "2026-03-17",
+       "ok": true
+      },
+      "site": {
+       "expected": "bellerive",
+       "actual": "bellerive",
+       "ok": true
+      },
+      "severity": {
+       "expected": 4,
+       "actual": 4,
+       "ok": true
+      },
+      "category": {
+       "expected": "fall_from_height",
+       "actual": "fall_from_height",
+       "ok": true
+      },
+      "lost_time": {
+       "expected": true,
+       "actual": true,
+       "ok": true
+      }
+     },
+     "latency_ms": 5416.3
+    },
+    {
+     "id": "qhse-ext-02",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "report_id": {
+       "expected": "INC-2026-019",
+       "actual": "INC-2026-019",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-04-22",
+       "actual": "2026-04-22",
+       "ok": true
+      },
+      "site": {
+       "expected": "montclar",
+       "actual": "montclar",
+       "ok": true
+      },
+      "severity": {
+       "expected": 3,
+       "actual": 3,
+       "ok": true
+      },
+      "category": {
+       "expected": "machinery",
+       "actual": "machinery",
+       "ok": true
+      },
+      "lost_time": {
+       "expected": true,
+       "actual": true,
+       "ok": true
+      }
+     },
+     "latency_ms": 6182.1
+    },
+    {
+     "id": "qhse-ext-03",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "report_id": {
+       "expected": "INC-2026-027",
+       "actual": "INC-2026-027",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-06-05",
+       "actual": "2026-06-05",
+       "ok": true
+      },
+      "site": {
+       "expected": "hautval",
+       "actual": "hautval",
+       "ok": true
+      },
+      "severity": {
+       "expected": 2,
+       "actual": 2,
+       "ok": true
+      },
+      "category": {
+       "expected": "chemical_exposure",
+       "actual": "chemical_exposure",
+       "ok": true
+      },
+      "lost_time": {
+       "expected": false,
+       "actual": false,
+       "ok": true
+      }
+     },
+     "latency_ms": 5552.4
+    },
+    {
+     "id": "qhse-ext-04",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "report_id": {
+       "expected": "INC-2026-033",
+       "actual": "INC-2026-033",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-07-14",
+       "actual": "2026-07-14",
+       "ok": true
+      },
+      "site": {
+       "expected": "bellerive",
+       "actual": "bellerive",
+       "ok": true
+      },
+      "severity": {
+       "expected": 2,
+       "actual": 2,
+       "ok": true
+      },
+      "category": {
+       "expected": "quality_defect",
+       "actual": "quality_defect",
+       "ok": true
+      },
+      "lost_time": {
+       "expected": false,
+       "actual": false,
+       "ok": true
+      }
+     },
+     "latency_ms": 6120.5
+    },
+    {
+     "id": "qhse-ext-05",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "report_id": {
+       "expected": "INC-2026-041",
+       "actual": "INC-2026-041",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-09-30",
+       "actual": "2026-09-30",
+       "ok": true
+      },
+      "site": {
+       "expected": "montclar",
+       "actual": "montclar",
+       "ok": true
+      },
+      "severity": {
+       "expected": 1,
+       "actual": 1,
+       "ok": true
+      },
+      "category": {
+       "expected": "slip_trip",
+       "actual": "slip_trip",
+       "ok": true
+      },
+      "lost_time": {
+       "expected": false,
+       "actual": false,
+       "ok": true
+      }
+     },
+     "latency_ms": 5897.9
+    },
+    {
+     "id": "qhse-ext-06",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "report_id": {
+       "expected": "INC-2026-048",
+       "actual": "INC-2026-048",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-11-12",
+       "actual": "2026-11-12",
+       "ok": true
+      },
+      "site": {
+       "expected": "hautval",
+       "actual": "hautval",
+       "ok": true
+      },
+      "severity": {
+       "expected": 3,
+       "actual": 3,
+       "ok": true
+      },
+      "category": {
+       "expected": "fall_from_height",
+       "actual": "fall_from_height",
+       "ok": true
+      },
+      "lost_time": {
+       "expected": true,
+       "actual": true,
+       "ok": true
+      }
+     },
+     "latency_ms": 5994.4
+    }
+   ]
+  }
+ }
+}
