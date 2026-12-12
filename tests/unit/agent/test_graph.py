@@ -172,6 +172,16 @@ async def test_rejected_write_is_not_executed() -> None:
     assert [c["outcome"] for c in result["final"]["changes"]] == ["rejected"]
 
 
+async def test_arguments_of_other_tools_are_dropped_before_validation() -> None:
+    graph, config, rec, _ = make(
+        [plan(), call("notify", message="hi", key=None, period=""), finish("x")]
+    )
+    await graph.ainvoke({"task": "notify"}, config)
+    assert rec.steps[1]["output"]["dropped_arguments"] == ["key", "period"]
+    snapshot = await graph.aget_state(config)
+    assert snapshot.interrupts[0].value["arguments"] == {"message": "hi"}
+
+
 async def test_failed_write_is_reported_as_not_applied() -> None:
     graph, config, _, _ = make([plan(), call("notify", message="fail"), finish("sent", [4])])
     await graph.ainvoke({"task": "notify"}, config)
