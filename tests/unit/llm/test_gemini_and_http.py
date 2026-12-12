@@ -111,9 +111,9 @@ async def test_stream_unreachable(monkeypatch: pytest.MonkeyPatch) -> None:
 
 async def test_factory_gemini_requires_key() -> None:
     with pytest.raises(ProviderConfigError, match="GEMINI_API_KEY"):
-        build_providers(Settings(llm_provider="gemini"))
+        build_providers(Settings(_env_file=None, llm_provider="gemini"))
     providers = build_providers(Settings(llm_provider="gemini", gemini_api_key=SecretStr("k")))
-    assert providers.chat.name == "gemini/gemini-2.5-flash"
+    assert providers.chat.name == "gemini/gemini-3.5-flash-lite"
     await providers.aclose()
 
 
