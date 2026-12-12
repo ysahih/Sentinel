@@ -58,3 +58,16 @@ def grounded_responder(messages: Sequence[Message], schema: dict[str, Any] | Non
             "citations": [{"source": "S1", "quote": quote}],
         }
     )
+
+
+def fields_responder(messages: Sequence[Message], schema: dict[str, Any] | None) -> str:
+    """Extraction defaults overridden by ``key: value`` lines found in the document."""
+    title = (schema or {}).get("title", "")
+    if title == "_LLMAnswer":
+        return grounded_responder(messages, schema)
+    fields = dict(EXTRACTION_REPLIES.get(title, {}))
+    document = messages[-1].content.split("<document>", 1)[-1]
+    for key, value in re.findall(r"^(\w+): (.+)$", document, re.M):
+        if key in fields:
+            fields[key] = int(value) if value.isdigit() else value.strip()
+    return json.dumps(fields)

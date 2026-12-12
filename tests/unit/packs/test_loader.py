@@ -190,3 +190,23 @@ def test_search_path_must_exist(tmp_path: Path) -> None:
 def test_duplicate_pack_names_rejected(dummy_copy: Path) -> None:
     with pytest.raises(PackLoadError, match="defined twice"):
         PackRegistry.discover([FIXTURE_PACKS_DIR, dummy_copy.parent])
+
+
+@pytest.mark.parametrize("date_field", ["topic", "missing"])
+def test_recurrence_date_field_must_be_a_date(dummy_copy: Path, date_field: str) -> None:
+    def edit(d: dict[str, object]) -> None:
+        d["alerts"] = [
+            {
+                "id": "a",
+                "type": "recurrence",
+                "field": "topic",
+                "window_days": 30,
+                "date_field": date_field,
+                "severity": "low",
+                "message": "m",
+            }
+        ]
+
+    _edit_manifest(dummy_copy, edit)
+    with pytest.raises(PackLoadError, match="date_field"):
+        load_pack(dummy_copy)
