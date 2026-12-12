@@ -23,3 +23,17 @@ def test_webhook_secret_empty_disables_and_short_is_rejected() -> None:
     assert secret.get_secret_value() == "x" * 16
     with pytest.raises(ValidationError, match="16 characters"):
         Settings(_env_file=None, webhook_secret="short")
+
+
+def test_hosted_postgres_url_is_adapted_for_asyncpg_and_psycopg() -> None:
+    from app.agent.checkpoint import psycopg_conninfo
+
+    neon = "postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/db?sslmode=require&channel_binding=require"
+    url = Settings(_env_file=None, database_url=neon).database_url
+    assert url == "postgresql+asyncpg://u:p@ep-x.eu-central-1.aws.neon.tech/db?ssl=require"
+    assert (
+        psycopg_conninfo(url)
+        == "postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/db?sslmode=require"
+    )
+    local = "postgresql+asyncpg://u:p@localhost:5433/db"
+    assert Settings(_env_file=None, database_url=local).database_url == local

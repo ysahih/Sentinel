@@ -14,8 +14,12 @@ from app.core.config import Settings
 
 
 def psycopg_conninfo(database_url: str) -> str:
+    """libpq names asyncpg's ``ssl`` option ``sslmode``."""
     url = make_url(database_url).set(drivername="postgresql")
-    return url.render_as_string(hide_password=False)
+    query = dict(url.query)
+    if "ssl" in query:
+        query.setdefault("sslmode", query.pop("ssl"))
+    return url.set(query=query).render_as_string(hide_password=False)
 
 
 @asynccontextmanager
