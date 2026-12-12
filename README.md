@@ -67,6 +67,19 @@ Write tools are not exposed directly. They run only inside agent runs, and a hum
 
 - **Streamable HTTP**: `http://localhost:8000/mcp`, served by the API. It runs stateless with JSON responses and DNS-rebinding protection; allowed hosts are set with `SENTINEL_MCP_ALLOWED_HOSTS`.
 
+## Evaluation
+
+Each pack ships 40 golden items (questions, questions that must be refused, agent tasks, extraction checks), scored without an LLM judge. Results from the 2026-12-12 runs (Recall@8 for hybrid retrieval, accuracy for QA, success rate for agent tasks):
+
+| Pack | Model | Retrieval | QA | Agent | Extraction |
+|---|---|---|---|---|---|
+| it-ops | qwen2.5:7b (local) | 1.0 | 0.88 | 0.75 | 1.0 |
+| it-ops | gemini-3.5-flash-lite (free tier) | 1.0 | 1.0 | 1.0 | 1.0 |
+| qhse | qwen2.5:7b (local) | 0.95 | 0.92 | 0.62 | 1.0 |
+| qhse | gemini-3.5-flash-lite (free tier) | 0.95 | 0.92 | 0.88 | 1.0 |
+
+Small sets (8 agent tasks per pack), synthetic corpora: see [the analysis](docs/evals.md), [all tables](docs/eval-results.md) and [the method](docs/evals-method.md). Reproduce with `make eval PACK=it-ops` and `make eval-report`.
+
 ## Quality checks
 
 ```bash

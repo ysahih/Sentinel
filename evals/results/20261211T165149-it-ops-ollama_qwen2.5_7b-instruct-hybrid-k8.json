@@ -1,0 +1,345 @@
+{
+ "pack": "it-ops",
+ "config": {
+  "mode": "hybrid",
+  "top_k": 8,
+  "rerank": false,
+  "name": "hybrid-k8"
+ },
+ "chat_model": "ollama/qwen2.5:7b-instruct",
+ "embedding_model": "ollama/bge-m3",
+ "duration_s": 3.3,
+ "suites": {
+  "retrieval": {
+   "metrics": {
+    "n": 20,
+    "recall_at_k": 1.0,
+    "recall_at_3": 0.85,
+    "mrr": 0.8226,
+    "latency_p50_ms": 82.4
+   },
+   "items": [
+    {
+     "id": "itops-qa-01",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "POL-001-slo-error-budget.docx",
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "POL-001-slo-error-budget.docx",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-044-pgw-bad-release.pdf"
+     ],
+     "latency_ms": 1750.8
+    },
+    {
+     "id": "itops-qa-02",
+     "language": "en",
+     "rank": 7,
+     "sources": [
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "RB-003-search-latency-reindex.md",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "ARCH-002-platform-overview.md",
+      "RB-004-notif-queue-backlog.md",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "POL-001-slo-error-budget.docx",
+      "ARCH-002-platform-overview.md"
+     ],
+     "latency_ms": 86.7
+    },
+    {
+     "id": "itops-qa-03",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "POL-001-slo-error-budget.docx",
+      "RB-003-search-latency-reindex.md",
+      "POL-001-slo-error-budget.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-001-slo-error-budget.docx"
+     ],
+     "latency_ms": 75.8
+    },
+    {
+     "id": "itops-qa-04",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "POL-001-slo-error-budget.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 83.7
+    },
+    {
+     "id": "itops-qa-05",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "RB-004-notif-queue-backlog.md",
+      "POL-001-slo-error-budget.docx",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 84.6
+    },
+    {
+     "id": "itops-qa-06",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-001-slo-error-budget.docx",
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "ARCH-002-platform-overview.md",
+      "RB-005-renouvellement-certificats-tls.md"
+     ],
+     "latency_ms": 85.0
+    },
+    {
+     "id": "itops-qa-07",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "POL-001-slo-error-budget.docx",
+      "PM-2026-055-pgw-pgbouncer-config.pdf"
+     ],
+     "latency_ms": 72.8
+    },
+    {
+     "id": "itops-qa-08",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "POL-001-slo-error-budget.docx",
+      "PM-2026-044-pgw-bad-release.pdf"
+     ],
+     "latency_ms": 82.4
+    },
+    {
+     "id": "itops-qa-09",
+     "language": "en",
+     "rank": 2,
+     "sources": [
+      "PM-2026-044-pgw-bad-release.pdf",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "RB-002-pgw-deployment-rollback.md"
+     ],
+     "latency_ms": 83.8
+    },
+    {
+     "id": "itops-qa-10",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "ARCH-001-payments-gateway.md",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 85.8
+    },
+    {
+     "id": "itops-qa-11",
+     "language": "en",
+     "rank": 7,
+     "sources": [
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "RB-002-pgw-deployment-rollback.md",
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 74.3
+    },
+    {
+     "id": "itops-qa-12",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 98.5
+    },
+    {
+     "id": "itops-qa-13",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "ARCH-001-payments-gateway.md",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf"
+     ],
+     "latency_ms": 81.6
+    },
+    {
+     "id": "itops-qa-14",
+     "language": "en",
+     "rank": 2,
+     "sources": [
+      "PM-2026-044-pgw-bad-release.pdf",
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 93.7
+    },
+    {
+     "id": "itops-qa-15",
+     "language": "fr",
+     "rank": 6,
+     "sources": [
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "RB-003-search-latency-reindex.md",
+      "ARCH-002-platform-overview.md",
+      "PM-2026-031-catalog-search-reindex.pdf"
+     ],
+     "latency_ms": 89.2
+    },
+    {
+     "id": "itops-qa-16",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "ARCH-002-platform-overview.md",
+      "RB-004-notif-queue-backlog.md",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "RB-004-notif-queue-backlog.md",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf"
+     ],
+     "latency_ms": 56.7
+    },
+    {
+     "id": "itops-qa-17",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "RB-005-renouvellement-certificats-tls.md",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "ARCH-002-platform-overview.md",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "RB-005-renouvellement-certificats-tls.md",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "PM-2026-049-notification-hub-certificat-expire.pdf"
+     ],
+     "latency_ms": 81.3
+    },
+    {
+     "id": "itops-qa-18",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf"
+     ],
+     "latency_ms": 71.3
+    },
+    {
+     "id": "itops-qa-19",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf"
+     ],
+     "latency_ms": 67.4
+    },
+    {
+     "id": "itops-qa-20",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "ARCH-001-payments-gateway.md",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "ARCH-001-payments-gateway.md",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 59.4
+    }
+   ]
+  }
+ }
+}

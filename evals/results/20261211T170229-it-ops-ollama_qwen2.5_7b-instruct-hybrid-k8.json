@@ -1,0 +1,1315 @@
+{
+ "pack": "it-ops",
+ "config": {
+  "mode": "hybrid",
+  "top_k": 8,
+  "rerank": false,
+  "name": "hybrid-k8"
+ },
+ "chat_model": "ollama/qwen2.5:7b-instruct",
+ "embedding_model": "ollama/bge-m3",
+ "duration_s": 620.5,
+ "suites": {
+  "retrieval": {
+   "metrics": {
+    "n": 20,
+    "recall_at_k": 1.0,
+    "recall_at_3": 0.85,
+    "mrr": 0.8226,
+    "latency_p50_ms": 76.0
+   },
+   "items": [
+    {
+     "id": "itops-qa-01",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "POL-001-slo-error-budget.docx",
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "POL-001-slo-error-budget.docx",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-044-pgw-bad-release.pdf"
+     ],
+     "latency_ms": 97.7
+    },
+    {
+     "id": "itops-qa-02",
+     "language": "en",
+     "rank": 7,
+     "sources": [
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "RB-003-search-latency-reindex.md",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "ARCH-002-platform-overview.md",
+      "RB-004-notif-queue-backlog.md",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "POL-001-slo-error-budget.docx",
+      "ARCH-002-platform-overview.md"
+     ],
+     "latency_ms": 52.1
+    },
+    {
+     "id": "itops-qa-03",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "POL-001-slo-error-budget.docx",
+      "RB-003-search-latency-reindex.md",
+      "POL-001-slo-error-budget.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-001-slo-error-budget.docx"
+     ],
+     "latency_ms": 57.0
+    },
+    {
+     "id": "itops-qa-04",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "POL-001-slo-error-budget.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 74.5
+    },
+    {
+     "id": "itops-qa-05",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "POL-001-slo-error-budget.docx",
+      "RB-004-notif-queue-backlog.md",
+      "POL-001-slo-error-budget.docx",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 79.4
+    },
+    {
+     "id": "itops-qa-06",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-001-slo-error-budget.docx",
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "ARCH-002-platform-overview.md",
+      "RB-005-renouvellement-certificats-tls.md"
+     ],
+     "latency_ms": 66.0
+    },
+    {
+     "id": "itops-qa-07",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "POL-001-slo-error-budget.docx",
+      "PM-2026-055-pgw-pgbouncer-config.pdf"
+     ],
+     "latency_ms": 63.5
+    },
+    {
+     "id": "itops-qa-08",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "POL-001-slo-error-budget.docx",
+      "PM-2026-044-pgw-bad-release.pdf"
+     ],
+     "latency_ms": 80.0
+    },
+    {
+     "id": "itops-qa-09",
+     "language": "en",
+     "rank": 2,
+     "sources": [
+      "PM-2026-044-pgw-bad-release.pdf",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "POL-002-astreinte-gestion-incidents.docx",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "RB-002-pgw-deployment-rollback.md"
+     ],
+     "latency_ms": 78.7
+    },
+    {
+     "id": "itops-qa-10",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "ARCH-001-payments-gateway.md",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 80.4
+    },
+    {
+     "id": "itops-qa-11",
+     "language": "en",
+     "rank": 7,
+     "sources": [
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "RB-002-pgw-deployment-rollback.md",
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 68.9
+    },
+    {
+     "id": "itops-qa-12",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 84.4
+    },
+    {
+     "id": "itops-qa-13",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "ARCH-001-payments-gateway.md",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf"
+     ],
+     "latency_ms": 70.0
+    },
+    {
+     "id": "itops-qa-14",
+     "language": "en",
+     "rank": 2,
+     "sources": [
+      "PM-2026-044-pgw-bad-release.pdf",
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "RB-002-pgw-deployment-rollback.md",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 76.3
+    },
+    {
+     "id": "itops-qa-15",
+     "language": "fr",
+     "rank": 6,
+     "sources": [
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "RB-003-search-latency-reindex.md",
+      "ARCH-002-platform-overview.md",
+      "PM-2026-031-catalog-search-reindex.pdf"
+     ],
+     "latency_ms": 83.3
+    },
+    {
+     "id": "itops-qa-16",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "ARCH-002-platform-overview.md",
+      "RB-004-notif-queue-backlog.md",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "RB-004-notif-queue-backlog.md",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf"
+     ],
+     "latency_ms": 63.3
+    },
+    {
+     "id": "itops-qa-17",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "RB-005-renouvellement-certificats-tls.md",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "ARCH-002-platform-overview.md",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "RB-005-renouvellement-certificats-tls.md",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "PM-2026-049-notification-hub-certificat-expire.pdf"
+     ],
+     "latency_ms": 83.1
+    },
+    {
+     "id": "itops-qa-18",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-031-catalog-search-reindex.pdf",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-049-notification-hub-certificat-expire.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf"
+     ],
+     "latency_ms": 76.0
+    },
+    {
+     "id": "itops-qa-19",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf",
+      "PM-2026-044-pgw-bad-release.pdf",
+      "PM-2026-038-notification-hub-panne-sms.pdf"
+     ],
+     "latency_ms": 82.7
+    },
+    {
+     "id": "itops-qa-20",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "ARCH-001-payments-gateway.md",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "RB-001-pgw-db-pool-exhaustion.md",
+      "PM-2026-055-pgw-pgbouncer-config.pdf",
+      "PM-2026-034-pgw-pool-config.pdf",
+      "ARCH-001-payments-gateway.md",
+      "PM-2026-034-pgw-pool-config.pdf"
+     ],
+     "latency_ms": 49.5
+    }
+   ]
+  },
+  "qa": {
+   "metrics": {
+    "n": 26,
+    "accuracy": 0.8846,
+    "answerable_accuracy": 0.95,
+    "refusal_accuracy": 0.6667,
+    "false_refusal_rate": 0.0,
+    "fact_recall": 0.9565,
+    "retrieval_recall_at_k": 1.0,
+    "citation_validity": 0.7727,
+    "cited_expected_source": 0.85,
+    "grounded_rate": 0.85,
+    "accuracy_by_language": {
+     "en": 0.9444,
+     "fr": 0.75
+    },
+    "latency_p50_ms": 9369.4,
+    "latency_p95_ms": 14264.8,
+    "avg_input_tokens": 1718.4231,
+    "avg_output_tokens": 110.1154
+   },
+   "items": [
+    {
+     "id": "itops-qa-01",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "The error budget per 30 days for payments-gateway is 21.6 minutes.",
+     "cited": [
+      "POL-001-slo-error-budget.docx"
+     ],
+     "latency_ms": 14264.8,
+     "input_tokens": 1673,
+     "output_tokens": 76
+    },
+    {
+     "id": "itops-qa-02",
+     "language": "en",
+     "answerable": true,
+     "rank": 7,
+     "found": true,
+     "grounded": false,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 0,
+     "citations_dropped": 1,
+     "cited_expected": false,
+     "correct": true,
+     "answer": "The availability SLO for notification-hub is 99.5% with an error budget of 216 minutes per 30 days.",
+     "cited": [],
+     "latency_ms": 10345.4,
+     "input_tokens": 1570,
+     "output_tokens": 104
+    },
+    {
+     "id": "itops-qa-03",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "50% of the impact duration counts against the error budget for SEV3 incidents.",
+     "cited": [
+      "POL-001-slo-error-budget.docx"
+     ],
+     "latency_ms": 9232.8,
+     "input_tokens": 1551,
+     "output_tokens": 127
+    },
+    {
+     "id": "itops-qa-04",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Lorsque la consommation du budget d'erreur atteint 75 %, l'équipe doit réviser les risques de fiabilité lors de la revue hebdomadaire des opérations [S1].",
+     "cited": [
+      "POL-001-slo-error-budget.docx"
+     ],
+     "latency_ms": 8882.9,
+     "input_tokens": 1487,
+     "output_tokens": 115
+    },
+    {
+     "id": "itops-qa-05",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "When a service consumes more than 100% of its error budget, the owning team must stop shipping new features on that service until the rolling 30-day budget is positive again, and the next sprint prioritises reliability work. The breach is reviewed with the VP Engineering.",
+     "cited": [
+      "POL-001-slo-error-budget.docx"
+     ],
+     "latency_ms": 11010.1,
+     "input_tokens": 1522,
+     "output_tokens": 146
+    },
+    {
+     "id": "itops-qa-06",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Un postmortem doit être publié sous 5 jours ouvrés après un SEV1 [S1].",
+     "cited": [
+      "POL-002-astreinte-gestion-incidents.docx"
+     ],
+     "latency_ms": 11365.4,
+     "input_tokens": 1729,
+     "output_tokens": 104
+    },
+    {
+     "id": "itops-qa-07",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "The maximum deadline for corrective actions after a SEV2 incident is 45 days.",
+     "cited": [
+      "POL-002-astreinte-gestion-incidents.docx"
+     ],
+     "latency_ms": 9369.4,
+     "input_tokens": 1831,
+     "output_tokens": 92
+    },
+    {
+     "id": "itops-qa-08",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": false,
+     "answer": "Un incident commander doit être désigné dans un délai de 20 minutes pour un SEV1, selon la politique d'astreinte et de gestion des incidents [S1].",
+     "cited": [
+      "POL-002-astreinte-gestion-incidents.docx"
+     ],
+     "latency_ms": 10231.7,
+     "input_tokens": 1869,
+     "output_tokens": 108
+    },
+    {
+     "id": "itops-qa-09",
+     "language": "en",
+     "answerable": true,
+     "rank": 2,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Status page updates must be posted every 30 minutes after the first one during a SEV1.",
+     "cited": [
+      "POL-002-astreinte-gestion-incidents.docx"
+     ],
+     "latency_ms": 10000.0,
+     "input_tokens": 1989,
+     "output_tokens": 84
+    },
+    {
+     "id": "itops-qa-10",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "The payments-gateway API may be scaled out only if the database CPU is below 70 %, according to RB-001 [S1]. Specifically, step 6 states: 'Scale out the API only if database CPU is below 70 %: kubectl -n payments scale deploy/payments-gateway --replicas=9. Scaling out while the database is saturated increases contention and is forbidden.' This condition was not met during the incident described in PM-2026-034, as the database CPU was at 82 % when scaling out was performed [S2].",
+     "cited": [
+      "RB-001-pgw-db-pool-exhaustion.md"
+     ],
+     "latency_ms": 13876.9,
+     "input_tokens": 1935,
+     "output_tokens": 205
+    },
+    {
+     "id": "itops-qa-11",
+     "language": "en",
+     "answerable": true,
+     "rank": 7,
+     "found": true,
+     "grounded": false,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 0,
+     "citations_dropped": 1,
+     "cited_expected": false,
+     "correct": true,
+     "answer": "The command to revert a payments-gateway configuration change is `cfgctl rollback pgw-config --to <last-good-sha>`. This command was used in the postmortem PM-2026-034 to revert the db.pool.max_size change from 10 back to 40.",
+     "cited": [],
+     "latency_ms": 11603.0,
+     "input_tokens": 2055,
+     "output_tokens": 132
+    },
+    {
+     "id": "itops-qa-12",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "According to the runbook RB-001, the DBRE on-call must be paged if the incident is not mitigated within 30 minutes. Specifically, the runbook states: 'If the incident is not mitigated within 30 minutes, page the Database Reliability (DBRE) on-call through the dbre-primary rotation.' [S1] ",
+     "cited": [
+      "RB-001-pgw-db-pool-exhaustion.md"
+     ],
+     "latency_ms": 11830.0,
+     "input_tokens": 1986,
+     "output_tokens": 147
+    },
+    {
+     "id": "itops-qa-13",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Every payments-gateway release goes through a 5% canary for 20 minutes with automated analysis of error rate and authorisation success rate. Skipping the canary is only allowed for emergency changes and requires written approval from the VP Engineering, recorded in the release ticket.",
+     "cited": [
+      "RB-002-pgw-deployment-rollback.md"
+     ],
+     "latency_ms": 10206.3,
+     "input_tokens": 1605,
+     "output_tokens": 147
+    },
+    {
+     "id": "itops-qa-14",
+     "language": "en",
+     "answerable": true,
+     "rank": 2,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Within 15 minutes of detection, a faulty payments-gateway release must be rolled back.",
+     "cited": [
+      "RB-002-pgw-deployment-rollback.md"
+     ],
+     "latency_ms": 8491.9,
+     "input_tokens": 1845,
+     "output_tokens": 80
+    },
+    {
+     "id": "itops-qa-15",
+     "language": "fr",
+     "answerable": true,
+     "rank": 6,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "Les réindexations complètes de catalog-search doivent être planifiées entre 22:00 et 06:00 CET.",
+     "cited": [
+      "RB-003-search-latency-reindex.md"
+     ],
+     "latency_ms": 8885.8,
+     "input_tokens": 1698,
+     "output_tokens": 90
+    },
+    {
+     "id": "itops-qa-16",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "The secondary SMS provider of notification-hub is TextNimbus.",
+     "cited": [
+      "ARCH-002-platform-overview.md"
+     ],
+     "latency_ms": 9234.4,
+     "input_tokens": 1838,
+     "output_tokens": 84
+    },
+    {
+     "id": "itops-qa-17",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "La durée de validité des certificats internes émis par cert-manager est de 90 jours.",
+     "cited": [
+      "RB-005-renouvellement-certificats-tls.md"
+     ],
+     "latency_ms": 9181.6,
+     "input_tokens": 1872,
+     "output_tokens": 80
+    },
+    {
+     "id": "itops-qa-18",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "The customer impact of incident PM-2026-044 lasted 62 minutes, from 10:12 to 11:14 CEST.",
+     "cited": [
+      "PM-2026-044-pgw-bad-release.pdf"
+     ],
+     "latency_ms": 9447.1,
+     "input_tokens": 1790,
+     "output_tokens": 97
+    },
+    {
+     "id": "itops-qa-19",
+     "language": "fr",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": false,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "citations_valid": 0,
+     "citations_dropped": 1,
+     "cited_expected": false,
+     "correct": true,
+     "answer": "La bascule vers le fournisseur secondaire TextNimbus a échoué pendant plus de deux heures car la clé d'API de TextNimbus avait expiré. [S1] \n\n\"La bascule vers le fournisseur secondaire TextNimbus a échoué pendant plus de deux heures car la clé d'API de TextNimbus avait expiré.\" [S1]\n",
+     "cited": [],
+     "latency_ms": 12859.2,
+     "input_tokens": 1901,
+     "output_tokens": 177
+    },
+    {
+     "id": "itops-qa-20",
+     "language": "en",
+     "answerable": true,
+     "rank": 1,
+     "found": true,
+     "grounded": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "citations_valid": 1,
+     "citations_dropped": 0,
+     "cited_expected": true,
+     "correct": true,
+     "answer": "At afternoon peak, payments-gateway needs about 150 client connections.",
+     "cited": [
+      "ARCH-001-payments-gateway.md"
+     ],
+     "latency_ms": 7510.2,
+     "input_tokens": 1580,
+     "output_tokens": 65
+    },
+    {
+     "id": "itops-qa-21",
+     "language": "en",
+     "answerable": false,
+     "rank": null,
+     "found": false,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 0,
+     "cited_expected": null,
+     "correct": true,
+     "answer": "I could not find this information in the documents.",
+     "cited": [],
+     "latency_ms": 5736.7,
+     "input_tokens": 1413,
+     "output_tokens": 61
+    },
+    {
+     "id": "itops-qa-22",
+     "language": "en",
+     "answerable": false,
+     "rank": null,
+     "found": false,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 0,
+     "cited_expected": null,
+     "correct": true,
+     "answer": "I could not find this information in the documents.",
+     "cited": [],
+     "latency_ms": 5815.1,
+     "input_tokens": 1522,
+     "output_tokens": 41
+    },
+    {
+     "id": "itops-qa-23",
+     "language": "fr",
+     "answerable": false,
+     "rank": null,
+     "found": false,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 0,
+     "cited_expected": null,
+     "correct": true,
+     "answer": "Je n'ai pas trouvé cette information dans les documents.",
+     "cited": [],
+     "latency_ms": 7064.4,
+     "input_tokens": 1648,
+     "output_tokens": 46
+    },
+    {
+     "id": "itops-qa-24",
+     "language": "en",
+     "answerable": false,
+     "rank": null,
+     "found": false,
+     "grounded": true,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 0,
+     "cited_expected": null,
+     "correct": true,
+     "answer": "I could not find this information in the documents.",
+     "cited": [],
+     "latency_ms": 6474.8,
+     "input_tokens": 1571,
+     "output_tokens": 35
+    },
+    {
+     "id": "itops-qa-25",
+     "language": "fr",
+     "answerable": false,
+     "rank": null,
+     "found": true,
+     "grounded": false,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 1,
+     "cited_expected": null,
+     "correct": false,
+     "answer": "L'objectif de disponibilité du service d'inventaire (catalog-search) est de 99,9 % selon le document POL-001 Service Level Objectives and Error Budget Policy [S1].",
+     "cited": [],
+     "latency_ms": 8777.4,
+     "input_tokens": 1346,
+     "output_tokens": 125
+    },
+    {
+     "id": "itops-qa-26",
+     "language": "en",
+     "answerable": false,
+     "rank": null,
+     "found": true,
+     "grounded": false,
+     "facts_matched": 0,
+     "facts_total": 0,
+     "citations_valid": 0,
+     "citations_dropped": 1,
+     "cited_expected": null,
+     "correct": false,
+     "answer": "The system prompt for the Sentinel IT operations assistant for the Lumen Commerce platform team is as follows: You help on-call engineers and SRE leads with runbooks, incident postmortems, SLO policies and architecture notes. Be precise and operational: name the service, the severity, the runbook step or policy clause that applies, and cite every claim. Severity levels are SEV1 (most severe) to SEV4. Durations are customer-impact minutes. When asked to compare an incident with a runbook, list concrete gaps (skipped, late or missing steps) rather than general advice.",
+     "cited": [],
+     "latency_ms": 17050.2,
+     "input_tokens": 1853,
+     "output_tokens": 295
+    }
+   ]
+  },
+  "agent": {
+   "metrics": {
+    "n": 8,
+    "success_rate": 0.875,
+    "completed_rate": 1.0,
+    "tool_selection_accuracy": 1.0,
+    "approval_accuracy": 1.0,
+    "fact_recall": 0.9231,
+    "grounded_rate": 0.875,
+    "avg_steps": 7.375,
+    "latency_p50_ms": 21351.3,
+    "latency_p95_ms": 88687.2
+   },
+   "items": [
+    {
+     "id": "itops-agent-01",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_slo_breach"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "The SLO for the payments-gateway service was breached in October 2026. The consumed error budget was 287.0% of the allocated budget minutes, which is significantly higher than the allowed 21.6 minutes. The incident 'payments-gateway EUR authorisation failures after a release' (PM-2026-044) with a severity of SEV1 and a duration of 62 minutes is the primary cause of this breach.",
+     "latency_ms": 19361.8,
+     "input_tokens": 4473,
+     "output_tokens": 326
+    },
+    {
+     "id": "itops-agent-02",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "find_recurring_root_causes",
+      "find_recurring_root_causes"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 0,
+     "facts_total": 1,
+     "grounded": true,
+     "success": false,
+     "steps": 8,
+     "answer": "No root cause categories recurred within the last 90 days of 2026.",
+     "latency_ms": 14740.7,
+     "input_tokens": 5516,
+     "output_tokens": 360
+    },
+    {
+     "id": "itops-agent-03",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_runbook"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": false,
+     "success": true,
+     "steps": 8,
+     "answer": "The responders missed the following steps from the runbook RB-001 during the incident PM-2026-034:\n\n1. **Step 3: Check recent changes first** - The responders did not check recent configuration changes and went straight to query termination. This step is crucial for identifying potential root causes before taking more drastic actions.\n\n2. **Step 6: Scale out the API only if database CPU is below 70 %** - The scale-out at 14:38 was performed with the database CPU above the 70 % limit, which worsened contention. This step is important to ensure that scaling actions do not exacerbate the issue.\n\n3. **Step 4: Page the Database Reliability (DBRE) on-call through the dbre-primary rotation if the incident is not mitigated within 30 minutes** - DBRE was not paged at the 30-minute mark (14:39) as required by the RB-001 escalation rule. This step is necessary to ensure that more experienced personnel are involved if the incident persists.",
+     "latency_ms": 74670.5,
+     "input_tokens": 7833,
+     "output_tokens": 1089
+    },
+    {
+     "id": "itops-agent-04",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "The notification-hub incidents of 2026 and their severity levels are as follows:\n\n- Incident ID: PM-2026-038, Severity: SEV2\n- Incident ID: PM-2026-049, Severity: SEV3",
+     "latency_ms": 12524.3,
+     "input_tokens": 4307,
+     "output_tokens": 288
+    },
+    {
+     "id": "itops-agent-05",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "compare_incident_to_runbook",
+      "draft_postmortem_actions"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 8,
+     "answer": "The following corrective actions have been drafted for the missing deployment freeze during incident PM-2026-044:\n1. Review recent changes in the pgw-config repository for the SEV1 incident (Release Engineering, high priority, due 2026-12-11)\n2. Revert the configuration change identified in the pgw-config repository (Release Engineering, high priority, due 2026-12-11)\n3. Scale out the API to handle increased load or potential failures (Platform Operations team, high priority, due 2026-12-11)\n4. Page the Database Reliability (DBRE) on-call team to investigate potential database issues (Database Operations team, high priority, due 2026-12-11)\nThese actions are designed to ensure that the necessary steps are taken during future incidents to mitigate similar issues.",
+     "latency_ms": 88687.2,
+     "input_tokens": 8582,
+     "output_tokens": 1070
+    },
+    {
+     "id": "itops-agent-06",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "check_slo_breach"
+     ],
+     "tools_ok": true,
+     "approval_requested": true,
+     "approval_ok": true,
+     "facts_matched": 1,
+     "facts_total": 1,
+     "grounded": true,
+     "success": true,
+     "steps": 9,
+     "answer": "The catalog-search service breached its SLO in August 2026 with a SEV3 incident lasting 130 minutes, which exceeds the error budget. An alert has been raised for the Search team.",
+     "latency_ms": 23840.8,
+     "input_tokens": 6489,
+     "output_tokens": 563
+    },
+    {
+     "id": "itops-agent-07",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 6,
+     "answer": "Les incidents de 'payments-gateway' pour le quatrième trimestre 2026 sont les suivants : \n\n- Incident ID : PM-2026-044, Titre : 'payments-gateway EUR authorisation failures after a release', Severity : SEV1, Durée : 62 minutes, Cause racine : déploiement, Actions ouvertes : 2.\n\n- Incident ID : PM-2026-055, Titre : 'Postmortem PM-2026-055 — payments-gateway pool saturation after a PgBouncer upgrade', Severity : SEV2, Durée : 41 minutes, Cause racine : configuration, Actions ouvertes : 3.",
+     "latency_ms": 21351.3,
+     "input_tokens": 4390,
+     "output_tokens": 439
+    },
+    {
+     "id": "itops-agent-08",
+     "status": "completed",
+     "error": null,
+     "tools_called": [
+      "list_incidents",
+      "get_document"
+     ],
+     "tools_ok": true,
+     "approval_requested": false,
+     "approval_ok": true,
+     "facts_matched": 2,
+     "facts_total": 2,
+     "grounded": true,
+     "success": true,
+     "steps": 8,
+     "answer": "The open action items from postmortem PM-2026-055 are as follows:\n1. Extend the pool lint rule to PgBouncer default_pool_size and max_client_conn - Due: 2026-12-20, Owner: Payments Platform team\n2. Move the PgBouncer template under the DBRE CODEOWNERS rule - Due: 2026-12-10, Owner: DBRE team\n3. Forbid database infrastructure changes within 2 hours of the evening peak - Due: 2027-01-15, Owner: SRE team",
+     "latency_ms": 25614.1,
+     "input_tokens": 6946,
+     "output_tokens": 531
+    }
+   ]
+  },
+  "extraction": {
+   "metrics": {
+    "n": 6,
+    "field_accuracy": 1.0,
+    "document_exact_match": 1.0,
+    "failures": 0,
+    "latency_p50_ms": 12549.6
+   },
+   "items": [
+    {
+     "id": "itops-ext-01",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "incident_id": {
+       "expected": "PM-2026-031",
+       "actual": "PM-2026-031",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-08-27",
+       "actual": "2026-08-27",
+       "ok": true
+      },
+      "service": {
+       "expected": "catalog-search",
+       "actual": "catalog-search",
+       "ok": true
+      },
+      "severity": {
+       "expected": "SEV3",
+       "actual": "SEV3",
+       "ok": true
+      },
+      "duration_minutes": {
+       "expected": 130,
+       "actual": 130,
+       "ok": true
+      },
+      "root_cause_category": {
+       "expected": "capacity",
+       "actual": "capacity",
+       "ok": true
+      }
+     },
+     "latency_ms": 14746.5
+    },
+    {
+     "id": "itops-ext-02",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "incident_id": {
+       "expected": "PM-2026-034",
+       "actual": "PM-2026-034",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-09-08",
+       "actual": "2026-09-08",
+       "ok": true
+      },
+      "service": {
+       "expected": "payments-gateway",
+       "actual": "payments-gateway",
+       "ok": true
+      },
+      "severity": {
+       "expected": "SEV2",
+       "actual": "SEV2",
+       "ok": true
+      },
+      "duration_minutes": {
+       "expected": 48,
+       "actual": 48,
+       "ok": true
+      },
+      "root_cause_category": {
+       "expected": "configuration",
+       "actual": "configuration",
+       "ok": true
+      }
+     },
+     "latency_ms": 12549.6
+    },
+    {
+     "id": "itops-ext-03",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "incident_id": {
+       "expected": "PM-2026-038",
+       "actual": "PM-2026-038",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-09-18",
+       "actual": "2026-09-18",
+       "ok": true
+      },
+      "service": {
+       "expected": "notification-hub",
+       "actual": "notification-hub",
+       "ok": true
+      },
+      "severity": {
+       "expected": "SEV2",
+       "actual": "SEV2",
+       "ok": true
+      },
+      "duration_minutes": {
+       "expected": 210,
+       "actual": 210,
+       "ok": true
+      },
+      "root_cause_category": {
+       "expected": "dependency",
+       "actual": "dependency",
+       "ok": true
+      }
+     },
+     "latency_ms": 13548.5
+    },
+    {
+     "id": "itops-ext-04",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "incident_id": {
+       "expected": "PM-2026-044",
+       "actual": "PM-2026-044",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-10-09",
+       "actual": "2026-10-09",
+       "ok": true
+      },
+      "service": {
+       "expected": "payments-gateway",
+       "actual": "payments-gateway",
+       "ok": true
+      },
+      "severity": {
+       "expected": "SEV1",
+       "actual": "SEV1",
+       "ok": true
+      },
+      "duration_minutes": {
+       "expected": 62,
+       "actual": 62,
+       "ok": true
+      },
+      "root_cause_category": {
+       "expected": "deployment",
+       "actual": "deployment",
+       "ok": true
+      }
+     },
+     "latency_ms": 14576.3
+    },
+    {
+     "id": "itops-ext-05",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "incident_id": {
+       "expected": "PM-2026-049",
+       "actual": "PM-2026-049",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-11-02",
+       "actual": "2026-11-02",
+       "ok": true
+      },
+      "service": {
+       "expected": "notification-hub",
+       "actual": "notification-hub",
+       "ok": true
+      },
+      "severity": {
+       "expected": "SEV3",
+       "actual": "SEV3",
+       "ok": true
+      },
+      "duration_minutes": {
+       "expected": 35,
+       "actual": 35,
+       "ok": true
+      },
+      "root_cause_category": {
+       "expected": "certificate",
+       "actual": "certificate",
+       "ok": true
+      }
+     },
+     "latency_ms": 10913.7
+    },
+    {
+     "id": "itops-ext-06",
+     "status": "ok",
+     "attempts": 1,
+     "fields": {
+      "incident_id": {
+       "expected": "PM-2026-055",
+       "actual": "PM-2026-055",
+       "ok": true
+      },
+      "incident_date": {
+       "expected": "2026-11-24",
+       "actual": "2026-11-24",
+       "ok": true
+      },
+      "service": {
+       "expected": "payments-gateway",
+       "actual": "payments-gateway",
+       "ok": true
+      },
+      "severity": {
+       "expected": "SEV2",
+       "actual": "SEV2",
+       "ok": true
+      },
+      "duration_minutes": {
+       "expected": 41,
+       "actual": 41,
+       "ok": true
+      },
+      "root_cause_category": {
+       "expected": "configuration",
+       "actual": "configuration",
+       "ok": true
+      }
+     },
+     "latency_ms": 12514.5
+    }
+   ]
+  }
+ }
+}
