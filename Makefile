@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test test-unit cov up down migrate corpus seed
+.PHONY: install lint format typecheck test test-unit cov up down migrate corpus seed eval eval-report
 
 install:
 	uv sync
@@ -38,3 +38,11 @@ corpus:
 
 seed:
 	uv run python -m app.cli ingest-samples
+
+PACK ?= it-ops
+
+eval:
+	uv run python -m app.evals run --pack $(PACK)
+
+eval-report:
+	uv run python -m app.evals report > docs/eval-results.md

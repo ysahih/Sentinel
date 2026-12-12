@@ -24,11 +24,13 @@ class Settings(BaseSettings):
     embedding_model: str = "bge-m3"
     embedding_dim: int = 1024
     ollama_url: str = "http://localhost:11434"
+    ollama_num_ctx: int = Field(default=8192, ge=2048, le=131072)
+    ollama_num_predict: int = Field(default=2048, ge=64)
     llm_timeout_s: float = 180.0
     llm_max_concurrency: int = 2
     llm_requests_per_minute: int | None = None
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     gemini_requests_per_minute: int = 10
 
     retrieval_mode: Literal["hybrid", "vector", "keyword"] = "hybrid"

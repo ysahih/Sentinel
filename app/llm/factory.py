@@ -53,5 +53,7 @@ def build_providers(settings: Settings) -> Providers:
         closers.append(gemini.aclose)
         chat = GeminiChat(gemini, settings.gemini_model)
     else:
-        chat = OllamaChat(ollama, settings.chat_model)
+        chat = OllamaChat(
+            ollama, settings.chat_model, settings.ollama_num_ctx, settings.ollama_num_predict
+        )
     return Providers(chat=chat, embedder=embedder, closers=closers)
