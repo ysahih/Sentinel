@@ -3,6 +3,7 @@ import zipfile
 
 import pytest
 
+from app.ingestion import loaders
 from app.ingestion.loaders import UnsupportedDocumentError, detect_format, load_document
 from tests.conftest import PACKS_DIR
 
@@ -87,6 +88,34 @@ def test_zip_that_is_not_word_rejected() -> None:
         archive.writestr("hello.txt", "hi")
     with pytest.raises(UnsupportedDocumentError, match="not a Word document"):
         detect_format("a.docx", buffer.getvalue())
+
+
+def _word_zip(**parts: bytes) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("word/document.xml", "<w:document/>")
+        for name, data in parts.items():
+            archive.writestr(name, data)
+    return buffer.getvalue()
+
+
+def test_docx_that_expands_too_far_is_rejected() -> None:
+    bomb = _word_zip(**{"word/media/zeros.bin": bytes(loaders.MAX_DOCX_UNCOMPRESSED)})
+    assert len(bomb) < 1024 * 1024  # a small upload...
+    with pytest.raises(UnsupportedDocumentError, match="expands beyond 100 MiB"):
+        detect_format("a.docx", bomb)  # ...refused before python-docx inflates it
+
+
+def test_docx_with_too_many_parts_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(loaders, "MAX_DOCX_ENTRIES", 2)
+    with pytest.raises(UnsupportedDocumentError, match="more than 2 parts"):
+        detect_format("a.docx", _word_zip(a=b"1", b=b"2"))
+
+
+def test_pdf_page_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(loaders, "MAX_PDF_PAGES", 1)
+    with pytest.raises(UnsupportedDocumentError, match="more than 1 pages"):
+        load_document(PM_034.name, PM_034.read_bytes())
 
 
 def test_corrupt_pdf_rejected() -> None:

@@ -19,6 +19,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
 from app.agent.tools import CORE_TOOL_NAMES
+from app.core.auth import ApiToken, hash_token
 from app.core.config import Settings
 from app.db.session import create_engine, create_sessionmaker
 from app.ingestion.pipeline import Ingestor
@@ -31,6 +32,8 @@ from app.processing import process_document
 from tests.conftest import PACKS_DIR, REPO_ROOT
 from tests.fakes import fields_responder
 from tests.integration.conftest import alembic_config
+
+VIEWER_TOKEN = "e2e-viewer-token"
 
 SEED = [
     ("runbook", "RB-001-pgw-db-pool-exhaustion.md"),
@@ -132,6 +135,9 @@ def main() -> None:
         mcp_http_enabled=False,
         web_dist_dir=REPO_ROOT / "web" / "dist",
         log_level="WARNING",
+        # anonymous visitors keep every role; the token lets the sign-in test act as a viewer
+        api_tokens=[ApiToken(name="e2e-viewer", role="viewer", sha256=hash_token(VIEWER_TOKEN))],
+        anonymous_role="approver",
     )
     asyncio.run(prepare_database(url))
     asyncio.run(seed(settings))

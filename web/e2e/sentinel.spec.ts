@@ -68,8 +68,9 @@ test("an approved action runs and raises the alert", async ({ page }) => {
 
   await expect(page.locator(".run-header .status")).toHaveText("Completed");
   await expect(page.getByText("Step 3 of RB-001, checking recent changes first, was skipped.")).toBeVisible();
-  await expect(page.getByText("Approved. Checked the runbook")).toBeVisible();
+  await expect(page.getByText("Approved by anonymous. Checked the runbook")).toBeVisible();
   await expect(page.getByText("Ran create_alert")).toBeVisible();
+  await expect(page.locator(".change.applied")).toContainText("create_alert made after approval");
 
   await page.getByRole("link", { name: "Alerts" }).click();
   const alert = page.getByRole("listitem").filter({ hasText: "Raised by the agent after approval" }).first();
@@ -80,8 +81,9 @@ test("a rejected action is never run", async ({ page }) => {
   const approval = await startTask(page);
   await approval.getByRole("button", { name: "Reject" }).click();
   await expect(page.locator(".run-header .status")).toHaveText("Completed");
-  await expect(page.getByText("Rejected.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Rejected by anonymous.", { exact: true })).toBeVisible();
   await expect(page.getByText("Ran create_alert")).toHaveCount(0);
+  await expect(page.locator(".change.rejected")).toContainText("rejected by the reviewer, not made");
 });
 
 test("alerts move between open, acknowledged and resolved", async ({ page }) => {
@@ -94,4 +96,25 @@ test("alerts move between open, acknowledged and resolved", async ({ page }) => 
   await rule.getByRole("button", { name: "Resolve" }).click();
   await page.getByRole("tab", { name: /Resolved/ }).click();
   await expect(rule.getByRole("button", { name: "Reopen" })).toBeVisible();
+});
+
+test("a viewer signs in with a token and cannot approve", async ({ page }) => {
+  await startTask(page);
+  await page.evaluate(() => sessionStorage.setItem("sentinel.token", "revoked-token"));
+  await page.reload();
+  await expect(page.getByText("Your session ended or the token was revoked.")).toBeVisible();
+
+  await page.getByLabel("Access token").fill("not-a-token");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).toHaveText("This token is not valid.");
+
+  await page.getByLabel("Access token").fill("e2e-viewer-token");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("e2e-viewer, viewer")).toBeVisible();
+  const approval = page.getByRole("region", { name: "The agent wants to run create_alert" });
+  await expect(approval.getByText("with the viewer role, which cannot approve actions")).toBeVisible();
+  await expect(approval.getByRole("button", { name: "Approve and run" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(approval.getByRole("button", { name: "Approve and run" })).toBeVisible();
 });
