@@ -2,8 +2,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.core.auth import ApiToken, Role
 
 
 class Settings(BaseSettings):
@@ -48,6 +50,10 @@ class Settings(BaseSettings):
     agent_run_timeout_s: float = Field(default=1200.0, gt=0)
     agent_checkpointer: Literal["postgres", "memory"] = "postgres"
 
+    api_tokens: list[ApiToken] = Field(default_factory=list, repr=False)
+    anonymous_role: Role | Literal["none"] | None = None
+    rate_limit_per_minute: int = Field(default=30, ge=0)
+
     webhook_secret: SecretStr | None = Field(default=None, repr=False)
     webhook_tolerance_s: int = Field(default=300, ge=1)
 
@@ -80,6 +86,23 @@ class Settings(BaseSettings):
         if isinstance(raw, str) and len(raw) < 16:
             raise ValueError("webhook_secret must be at least 16 characters")
         return value
+
+    @model_validator(mode="after")
+    def _prod_needs_access_control(self) -> "Settings":
+        if self.env == "prod" and not self.api_tokens and self.anonymous_role is None:
+            raise ValueError(
+                "in prod, set SENTINEL_API_TOKENS or choose SENTINEL_ANONYMOUS_ROLE explicitly"
+            )
+        return self
+
+    @property
+    def effective_anonymous_role(self) -> Role | None:
+        """Without tokens (local development) anonymous callers have every role."""
+        if self.anonymous_role == "none":
+            return None
+        if self.anonymous_role is not None:
+            return self.anonymous_role
+        return None if self.api_tokens else "approver"
 
 
 @lru_cache

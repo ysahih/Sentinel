@@ -7,11 +7,11 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 
 from app.alerts import AlertStatus
-from app.api.deps import PackDep, SessionDep
+from app.api.deps import Operator, PackDep, SessionDep, Viewer
 from app.core.errors import NotFoundError
 from app.db.models import Alert
 
-router = APIRouter(tags=["alerts"])
+router = APIRouter(tags=["alerts"], dependencies=[Viewer])
 
 
 class AlertOut(BaseModel):
@@ -48,7 +48,7 @@ async def list_alerts(
     return [AlertOut.model_validate(a) for a in await session.scalars(query)]
 
 
-@router.patch("/alerts/{alert_id}")
+@router.patch("/alerts/{alert_id}", dependencies=[Operator])
 async def update_alert(alert_id: uuid.UUID, body: StatusUpdate, session: SessionDep) -> AlertOut:
     alert = await session.get(Alert, alert_id)
     if alert is None:

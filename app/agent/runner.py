@@ -141,7 +141,14 @@ class AgentRunner:
         self._spawn(run_id, pack, {"task": task})
         return run_id
 
-    async def resume(self, run_id: uuid.UUID, *, approved: bool, comment: str | None) -> None:
+    async def resume(
+        self,
+        run_id: uuid.UUID,
+        *,
+        approved: bool,
+        comment: str | None,
+        reviewer: str = "anonymous",
+    ) -> None:
         async with self._sessionmaker() as session:
             run = await session.get(AgentRun, run_id)
             if run is None:
@@ -152,7 +159,11 @@ class AgentRunner:
             run.pending_action = None
             await session.commit()
             pack = self._registry.get(run.pack)
-        self._spawn(run_id, pack, Command(resume={"approved": approved, "comment": comment or ""}))
+        self._spawn(
+            run_id,
+            pack,
+            Command(resume={"approved": approved, "comment": comment or "", "reviewer": reviewer}),
+        )
 
     async def wait(self, run_id: uuid.UUID) -> None:
         task = self._tasks.get(run_id)

@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test test-unit cov up down migrate corpus seed worker eval eval-report web web-dev e2e
+.PHONY: install lint format typecheck test test-unit cov audit up down migrate corpus seed worker eval eval-report web web-dev e2e
 
 install:
 	uv sync
@@ -23,6 +23,10 @@ test-unit:
 
 cov:
 	uv run pytest --cov --cov-report=term --cov-report=xml
+
+audit:
+	uv export --frozen --no-dev --no-hashes --no-emit-project | uvx pip-audit --strict -r /dev/stdin
+	cd web && npm audit --audit-level=moderate
 
 up:
 	docker compose up --build -d

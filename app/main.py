@@ -5,15 +5,18 @@ from contextlib import AsyncExitStack, asynccontextmanager
 from fastapi import FastAPI
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
+from starlette.responses import JSONResponse
 from starlette.routing import Route
 from starlette.types import Receive, Scope, Send
 
 from app import __version__
 from app.agent.tools import CORE_TOOL_NAMES
-from app.api import agent, alerts, chat, documents, health, jobs, packs, webhooks
+from app.api import agent, alerts, auth, chat, documents, health, jobs, packs, webhooks
+from app.api.security import SecurityHeaders
 from app.api.web import mount_web
+from app.core.auth import RateLimiter, authenticate
 from app.core.config import Settings, get_settings
-from app.core.errors import register_error_handlers
+from app.core.errors import AppError, register_error_handlers
 from app.core.logging import configure_logging
 from app.llm.factory import Providers
 from app.mcp.server import build_server, fixed_lifespan
@@ -56,10 +59,13 @@ def create_app(
 
     app = FastAPI(title="Sentinel", version=__version__, lifespan=lifespan)
     app.state.settings = settings
+    app.state.rate_limiter = RateLimiter(settings.rate_limit_per_minute)
+    app.add_middleware(SecurityHeaders)
     app.state.packs = PackRegistry.discover(settings.packs_dirs, CORE_TOOL_NAMES)
     app.state.reranker = reranker or CrossEncoderReranker(settings.rerank_model)
     register_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(auth.router)
     app.include_router(packs.router)
     app.include_router(documents.router)
     app.include_router(chat.router)
@@ -92,12 +98,30 @@ async def _embedded_worker(runtime: Runtime) -> AsyncIterator[None]:
 
 
 class _McpEndpoint:
-    """ASGI endpoint delegating to the session manager created in the app's lifespan."""
+    """ASGI endpoint delegating to the session manager created in the app's lifespan.
+
+    MCP clients can start agent runs, so the operator role is required."""
 
     def __init__(self, app: FastAPI) -> None:
         self._app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        settings: Settings = self._app.state.settings
+        headers = dict(scope.get("headers", []))
+        authorization = headers.get(b"authorization")
+        try:
+            principal = authenticate(
+                settings.api_tokens,
+                settings.effective_anonymous_role,
+                authorization.decode("latin-1") if authorization else None,
+            )
+            principal.require("operator")
+        except AppError as exc:
+            response = JSONResponse(
+                {"error": {"code": exc.code, "message": exc.message}}, status_code=exc.status_code
+            )
+            await response(scope, receive, send)
+            return
         manager: StreamableHTTPSessionManager = self._app.state.mcp
         await manager.handle_request(scope, receive, send)
 

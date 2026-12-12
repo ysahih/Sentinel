@@ -3,11 +3,11 @@ from typing import Any
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from app.api.deps import PackRegistryDep
+from app.api.deps import PackRegistryDep, Viewer
 from app.packs.loader import Pack
 from app.packs.manifest import AlertRule, DocumentType
 
-router = APIRouter(prefix="/packs", tags=["packs"])
+router = APIRouter(prefix="/packs", tags=["packs"], dependencies=[Viewer])
 
 
 class ToolInfo(BaseModel):

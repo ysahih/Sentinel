@@ -1,9 +1,10 @@
 from collections.abc import AsyncIterator
-from typing import Annotated
+from typing import Annotated, Any
 
-from fastapi import Depends, Request
+from fastapi import Depends, Header, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.auth import Principal, RateLimiter, Role, authenticate
 from app.core.config import Settings
 from app.db.session import session_scope
 from app.ingestion.pipeline import Ingestor
@@ -69,3 +70,36 @@ def get_searcher(
 
 
 SearcherDep = Annotated[HybridSearcher, Depends(get_searcher)]
+
+
+def get_principal(
+    settings: SettingsDep,
+    authorization: Annotated[str | None, Header(include_in_schema=False)] = None,
+) -> Principal:
+    return authenticate(settings.api_tokens, settings.effective_anonymous_role, authorization)
+
+
+PrincipalDep = Annotated[Principal, Depends(get_principal)]
+
+
+def require(role: Role) -> Any:
+    """Dependency that admits callers holding ``role`` (or a higher one)."""
+
+    def check(principal: PrincipalDep) -> Principal:
+        principal.require(role)
+        return principal
+
+    return Depends(check)
+
+
+def rate_limited(request: Request, principal: PrincipalDep) -> None:
+    """Applied to endpoints that call a language model or index files."""
+    limiter: RateLimiter = request.app.state.rate_limiter
+    client = request.client.host if request.client else "unknown"
+    limiter.check(principal.name if principal.authenticated else f"ip:{client}")
+
+
+Viewer = require("viewer")
+Operator = require("operator")
+Approver = require("approver")
+RateLimited = Depends(rate_limited)
