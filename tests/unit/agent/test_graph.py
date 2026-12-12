@@ -39,6 +39,8 @@ async def broken(ctx: ToolContext) -> str:
 @tool(write=True)
 async def notify(ctx: ToolContext, message: str) -> dict[str, str]:
     """Send a notification."""
+    if message == "fail":
+        raise ToolError("channel closed")
     return {"sent": message}
 
 
@@ -118,12 +120,14 @@ async def test_read_tool_then_grounded_answer() -> None:
         "answer": "value-of-a",
         "grounded": True,
         "evidence": [{"step": 2, "tool": "lookup", "arguments": {"key": "a"}}],
+        "changes": [],
         "stop_reason": "finished",
         "tool_calls": 1,
     }
     system = chat.calls[1][0].content
     assert "lookup: Look up a value." in system
     assert "notify [write: needs human approval]" in system
+    assert "Never say that something was done" in system
     assert "English" in system
     assert "[step 2] lookup" in chat.calls[2][1].content
 
@@ -146,11 +150,16 @@ async def test_write_tool_pauses_for_approval_then_runs() -> None:
     assert rec.kinds() == ["plan", "decision", "verify"]
     assert rec.steps[2]["output"] == {"status": "awaiting_approval"}
 
-    result = await graph.ainvoke(Command(resume={"approved": True, "comment": "ok"}), config)
+    result = await graph.ainvoke(
+        Command(resume={"approved": True, "comment": "ok", "reviewer": "ana"}), config
+    )
     assert rec.kinds()[3:] == ["approval", "tool", "decision", "verify", "respond"]
-    assert rec.steps[3]["input"] == {"approved": True, "comment": "ok"}
+    assert rec.steps[3]["input"] == {"approved": True, "comment": "ok", "reviewer": "ana"}
     assert rec.steps[4]["output"] == {"sent": "hi"}
     assert result["final"]["grounded"] is True
+    assert result["final"]["changes"] == [
+        {"step": 4, "tool": "notify", "arguments": {"message": "hi"}, "outcome": "applied"}
+    ]
 
 
 async def test_rejected_write_is_not_executed() -> None:
@@ -160,6 +169,14 @@ async def test_rejected_write_is_not_executed() -> None:
     assert "tool" not in rec.kinds()
     assert "rejected by the reviewer: no" in chat.calls[-1][1].content
     assert result["final"]["grounded"] is False
+    assert [c["outcome"] for c in result["final"]["changes"]] == ["rejected"]
+
+
+async def test_failed_write_is_reported_as_not_applied() -> None:
+    graph, config, _, _ = make([plan(), call("notify", message="fail"), finish("sent", [4])])
+    await graph.ainvoke({"task": "notify"}, config)
+    result = await graph.ainvoke(Command(resume={"approved": True}), config)
+    assert [c["outcome"] for c in result["final"]["changes"]] == ["failed"]
 
 
 async def test_invalid_write_arguments_are_sent_back_before_approval() -> None:
