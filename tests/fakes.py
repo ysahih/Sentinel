@@ -46,7 +46,7 @@ def grounded_responder(messages: Sequence[Message], schema: dict[str, Any] | Non
     """Answers by quoting the first 40 characters of source S1, like a well-behaved model."""
     if (schema or {}).get("title") != "_LLMAnswer":
         return extraction_responder(messages, schema)
-    match = re.search(r'<source id="S1"[^>]*>\n(.*?)\n</source>', messages[-1].content, re.S)
+    match = re.search(r'<source id="S1"[^\n]*>\n(.*?)\n</source>', messages[-1].content, re.S)
     if match is None:
         return json.dumps({"answer": "", "found": False, "confidence": "high", "citations": []})
     quote = match.group(1)[:40]

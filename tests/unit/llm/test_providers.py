@@ -32,7 +32,7 @@ async def test_ollama_chat_sends_schema_and_parses_usage() -> None:
             json={"message": {"content": '{"a": 1}'}, "prompt_eval_count": 12, "eval_count": 5},
         )
 
-    chat = OllamaChat(_client(httpx.MockTransport(handler)), "qwen")
+    chat = OllamaChat(_client(httpx.MockTransport(handler)), "qwen", num_ctx=16384, num_predict=512)
     result = await chat.complete([Message("user", "hi")], json_schema={"type": "object"})
     assert result.content == '{"a": 1}'
     assert (result.input_tokens, result.output_tokens) == (12, 5)
@@ -40,6 +40,7 @@ async def test_ollama_chat_sends_schema_and_parses_usage() -> None:
     assert seen["format"] == {"type": "object"}
     assert seen["stream"] is False
     assert seen["messages"] == [{"role": "user", "content": "hi"}]
+    assert seen["options"] == {"temperature": 0.0, "num_ctx": 16384, "num_predict": 512}
 
 
 async def test_ollama_embed_checks_dimension() -> None:
