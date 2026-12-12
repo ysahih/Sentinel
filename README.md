@@ -1,8 +1,36 @@
 # Sentinel
 
-Domain-agnostic document intelligence and agent platform: grounded answers with citations, approval-gated agents, MCP, and measured quality.
+Sentinel reads an organisation's documents and works with them. It answers questions in French or English from those documents only, with quotes that are checked against the source. It extracts fields from each new document and raises alerts on them. It also runs an agent whose changes wait for a person to approve them.
 
-> Work in progress. The full README (demo, architecture, eval results) lands with v1.0.0.
+Everything specific to a domain lives in a **pack**: a folder that declares document types, the fields to extract, alert rules, tools and an evaluation set. The core never mentions a domain. Two packs ship with it: IT operations (runbooks, postmortems, SLO policies) and QHSE (procedures, incident reports, audits), both with synthetic documents.
+
+- **Grounded answers.** Hybrid search (pgvector and Postgres full-text, fused by rank) feeds a model that must cite. Each quote is verified against the passage it claims to come from. When the documents do not answer, Sentinel says so.
+- **Agent with approval.** A LangGraph agent plans, calls the pack's tools and verifies its answer. Write tools pause the run until an approver accepts or rejects the exact arguments. Runs survive restarts.
+- **Automatic processing.** Uploads, a watched folder or signed webhooks feed a Postgres job queue. Each document is indexed, its fields are extracted, and the pack's alert rules are checked.
+- **MCP server.** Pack tools, grounded answers and agent runs are available to MCP clients over stdio and HTTP.
+- **Measured.** Every pack ships 40 golden items. The scores below come from committed result files, for a local model and a free hosted one.
+- **Free to run.** Local models through Ollama, or the Gemini free tier; Postgres; no paid service.
+
+```mermaid
+flowchart LR
+    subgraph In[Documents]
+        U[Upload / UI] --> Q
+        W[Signed webhook] --> Q
+        F[Watched folder] --> Q
+    end
+    Q[(Job queue)] --> I[Ingest: parse, chunk, embed]
+    I --> X[Extract fields] --> R[Alert rules]
+    I --> DB[(Postgres + pgvector)]
+    X --> DB
+    R --> DB
+    DB --> S[Hybrid search]
+    S --> A[Grounded answers]
+    S --> G[Agent] -->|write tools| H{Human approval}
+    P[[Pack: types, schema, rules, tools, prompts, evals]] -.-> I & X & R & G
+    A & G --> API[REST API, web UI, MCP]
+```
+
+Documentation: [writing a pack](docs/writing-a-pack.md), [security](docs/security.md), [deployment](docs/deploy.md), [evaluation results](docs/evals.md) and [method](docs/evals-method.md), and the architecture decisions in [docs/adr](docs/adr/).
 
 ## Local development
 
