@@ -17,6 +17,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export function AgentPage({ pack }: { pack: PackSummary }) {
+  const canOperate = useCan("operator");
   const { runId } = useParams();
   const runs = useLoad(() => api.runs(pack.name), [pack.name, runId]);
 
@@ -29,7 +30,11 @@ export function AgentPage({ pack }: { pack: PackSummary }) {
       </p>
       <div className="agent-layout">
         <div className="agent-side">
-          <TaskForm pack={pack} onStarted={runs.reload} />
+          {canOperate ? (
+            <TaskForm pack={pack} onStarted={runs.reload} />
+          ) : (
+            <p className="quiet">Starting a task needs the operator role; you are signed in as a viewer.</p>
+          )}
           <h2 className="section-title">Recent runs</h2>
           {runs.data?.length === 0 && <p className="empty">No runs yet.</p>}
           <ul className="run-list">

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { api, type Alert, type PackSummary } from "../api";
 import { when } from "../format";
 import { useLoad } from "../hooks";
+import { useCan } from "../session";
 
 const VIEWS: { status: Alert["status"]; label: string }[] = [
   { status: "open", label: "Open" },
@@ -12,6 +13,7 @@ const VIEWS: { status: Alert["status"]; label: string }[] = [
 ];
 
 export function AlertsPage({ pack }: { pack: PackSummary }) {
+  const canOperate = useCan("operator");
   const [view, setView] = useState<Alert["status"]>("open");
   const alerts = useLoad(() => api.alerts(pack.name), [pack.name]);
   const [error, setError] = useState<string>();
@@ -76,23 +78,25 @@ export function AlertsPage({ pack }: { pack: PackSummary }) {
                 )}
               </p>
             </div>
-            <div className="alert-actions">
-              {alert.status === "open" && (
-                <button type="button" className="secondary" onClick={() => void move(alert, "acknowledged")}>
-                  Acknowledge
-                </button>
-              )}
-              {alert.status !== "resolved" && (
-                <button type="button" className="secondary" onClick={() => void move(alert, "resolved")}>
-                  Resolve
-                </button>
-              )}
-              {alert.status === "resolved" && (
-                <button type="button" className="secondary" onClick={() => void move(alert, "open")}>
-                  Reopen
-                </button>
-              )}
-            </div>
+            {canOperate && (
+              <div className="alert-actions">
+                {alert.status === "open" && (
+                  <button type="button" className="secondary" onClick={() => void move(alert, "acknowledged")}>
+                    Acknowledge
+                  </button>
+                )}
+                {alert.status !== "resolved" && (
+                  <button type="button" className="secondary" onClick={() => void move(alert, "resolved")}>
+                    Resolve
+                  </button>
+                )}
+                {alert.status === "resolved" && (
+                  <button type="button" className="secondary" onClick={() => void move(alert, "open")}>
+                    Reopen
+                  </button>
+                )}
+              </div>
+            )}
           </li>
         ))}
       </ul>
