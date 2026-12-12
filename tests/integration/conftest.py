@@ -43,7 +43,7 @@ async def _create_checkpoint_tables(url: str) -> None:
 async def db_session(postgres_url: str) -> AsyncIterator[AsyncSession]:
     engine = create_async_engine(postgres_url)
     async with engine.begin() as conn:
-        await conn.execute(text("TRUNCATE documents, agent_runs, alerts CASCADE"))
+        await conn.execute(text("TRUNCATE documents, agent_runs, alerts, jobs CASCADE"))
     async with async_sessionmaker(engine, expire_on_commit=False)() as session:
         yield session
     await engine.dispose()
