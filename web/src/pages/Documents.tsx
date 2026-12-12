@@ -1,10 +1,12 @@
 import { useRef, useState, type FormEvent } from "react";
 
+import { useCan } from "../session";
 import { api, type DocumentOut, type PackSummary, type UploadResult } from "../api";
 import { when } from "../format";
 import { useLoad } from "../hooks";
 
 export function DocumentsPage({ pack }: { pack: PackSummary }) {
+  const canOperate = useCan("operator");
   const documents = useLoad(() => api.documents(pack.name), [pack.name]);
   const [open, setOpen] = useState<string>();
 
@@ -15,7 +17,11 @@ export function DocumentsPage({ pack }: { pack: PackSummary }) {
         PDF, Word and Markdown files. Where the pack defines fields for a document type, they are
         extracted on upload and checked against the pack's alert rules.
       </p>
-      <UploadForm pack={pack} onUploaded={documents.reload} />
+      {canOperate ? (
+        <UploadForm pack={pack} onUploaded={documents.reload} />
+      ) : (
+        <p className="quiet">Uploading needs the operator role; you are signed in as a viewer.</p>
+      )}
       {documents.error && (
         <p role="alert" className="error">
           The documents could not be loaded: {documents.error}
