@@ -7,16 +7,12 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 
 from app.api.deps import IngestorDep, PackDep, SessionDep, SettingsDep
-from app.core.errors import AppError, NotFoundError
+from app.core.errors import NotFoundError, PayloadTooLargeError
 from app.db.models import Document
+from app.processing import process_document
 
 router = APIRouter(prefix="/packs/{pack}/documents", tags=["documents"])
 _READ_CHUNK = 1024 * 1024
-
-
-class PayloadTooLargeError(AppError):
-    status_code = 413
-    code = "payload_too_large"
 
 
 class DocumentOut(BaseModel):
@@ -43,6 +39,7 @@ class DocumentOut(BaseModel):
 class UploadResult(BaseModel):
     outcome: Literal["created", "updated", "unchanged"]
     document: DocumentOut
+    alert_ids: list[uuid.UUID] = []
 
 
 async def _read_limited(upload: UploadFile, limit: int) -> bytes:
@@ -65,13 +62,16 @@ async def upload_document(
 ) -> UploadResult:
     content = await _read_limited(file, int(settings.max_upload_mb * 1024 * 1024))
     filename = (file.filename or "upload").rsplit("/", 1)[-1][:255]
-    result = await ingestor.ingest(
-        pack, filename=filename, content=content, document_type=document_type
+    processed = await process_document(
+        ingestor, pack, filename=filename, content=content, document_type=document_type
     )
+    result = processed.ingest
     if result.outcome == "created":
         response.status_code = status.HTTP_201_CREATED
     return UploadResult(
-        outcome=result.outcome, document=DocumentOut.model_validate(result.document)
+        outcome=result.outcome,
+        document=DocumentOut.model_validate(result.document),
+        alert_ids=[a.id for a in processed.alerts],
     )
 
 

@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -48,6 +48,18 @@ class Settings(BaseSettings):
     agent_run_timeout_s: float = Field(default=1200.0, gt=0)
     agent_checkpointer: Literal["postgres", "memory"] = "postgres"
 
+    webhook_secret: SecretStr | None = Field(default=None, repr=False)
+    webhook_tolerance_s: int = Field(default=300, ge=1)
+
+    worker_embedded: bool = False
+    worker_concurrency: int = Field(default=1, ge=1, le=16)
+    worker_poll_interval_s: float = Field(default=1.0, gt=0)
+    worker_lease_s: float = Field(default=900.0, gt=0)
+    worker_max_attempts: int = Field(default=3, ge=1, le=20)
+    worker_backoff_s: float = Field(default=10.0, ge=0)
+    watch_dir: Path | None = None
+    watch_interval_s: float = Field(default=2.0, gt=0)
+
     mcp_http_enabled: bool = True
     mcp_allowed_hosts: list[str] = Field(
         default_factory=lambda: ["127.0.0.1", "127.0.0.1:*", "localhost", "localhost:*", "[::1]:*"]
@@ -55,6 +67,17 @@ class Settings(BaseSettings):
     mcp_allowed_origins: list[str] = Field(
         default_factory=lambda: ["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"]
     )
+
+    @field_validator("webhook_secret", mode="before")
+    @classmethod
+    def _webhook_secret(cls, value: object) -> object:
+        """An empty value disables webhooks; a set one must be long enough to resist guessing."""
+        raw = value.get_secret_value() if isinstance(value, SecretStr) else value
+        if raw is None or raw == "":
+            return None
+        if isinstance(raw, str) and len(raw) < 16:
+            raise ValueError("webhook_secret must be at least 16 characters")
+        return value
 
 
 @lru_cache

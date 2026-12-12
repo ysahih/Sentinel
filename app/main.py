@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
 
@@ -9,7 +10,7 @@ from starlette.types import Receive, Scope, Send
 
 from app import __version__
 from app.agent.tools import CORE_TOOL_NAMES
-from app.api import agent, chat, documents, health, packs
+from app.api import agent, alerts, chat, documents, health, jobs, packs, webhooks
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
@@ -19,6 +20,7 @@ from app.packs.registry import PackRegistry
 from app.retrieval.rerank import CrossEncoderReranker
 from app.retrieval.search import Reranker
 from app.runtime import Runtime, open_runtime
+from app.worker.runner import Worker
 
 
 def create_app(
@@ -43,6 +45,8 @@ def create_app(
             app.state.sessionmaker = runtime.sessionmaker
             app.state.providers = runtime.providers
             app.state.agent = runtime.runner
+            if settings.worker_embedded:
+                await stack.enter_async_context(_embedded_worker(runtime))
             if settings.mcp_http_enabled:
                 manager = _mcp_session_manager(runtime, settings)
                 await stack.enter_async_context(manager.run())
@@ -59,9 +63,30 @@ def create_app(
     app.include_router(documents.router)
     app.include_router(chat.router)
     app.include_router(agent.router)
+    app.include_router(webhooks.router)
+    app.include_router(jobs.router)
+    app.include_router(alerts.router)
     if settings.mcp_http_enabled:
         app.router.routes.append(Route("/mcp", endpoint=_McpEndpoint(app)))
     return app
+
+
+@asynccontextmanager
+async def _embedded_worker(runtime: Runtime) -> AsyncIterator[None]:
+    """Runs the worker inside the API process, for single-container deployments."""
+    worker = Worker(
+        sessionmaker=runtime.sessionmaker,
+        registry=runtime.registry,
+        providers=runtime.providers,
+        settings=runtime.settings,
+    )
+    stop = asyncio.Event()
+    task = asyncio.create_task(worker.run(stop))
+    try:
+        yield
+    finally:
+        stop.set()
+        await task
 
 
 class _McpEndpoint:

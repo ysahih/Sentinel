@@ -11,6 +11,16 @@ class AppError(Exception):
         self.message = message
 
 
+class UnauthorizedError(AppError):
+    status_code = 401
+    code = "unauthorized"
+
+
+class PayloadTooLargeError(AppError):
+    status_code = 413
+    code = "payload_too_large"
+
+
 class NotFoundError(AppError):
     status_code = 404
     code = "not_found"

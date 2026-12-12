@@ -31,6 +31,7 @@ alerts:
     type: recurrence
     field: root_cause_category
     window_days: 90
+    date_field: incident_date
     severity: medium
     message: "Root cause '{root_cause_category}' recurred within 90 days ({incident_id})"
 prompts:

@@ -55,10 +55,15 @@ class ThresholdRule(_AlertRuleBase):
 
 
 class RecurrenceRule(_AlertRuleBase):
-    """Fires when another document of the pack had the same field value within the window."""
+    """Fires when another document of the pack had the same field value within the window.
+
+    The window is measured on ``date_field`` when given (a date field of the schema),
+    otherwise on when the documents were ingested.
+    """
 
     type: Literal["recurrence"]
     window_days: int = Field(gt=0, le=3650)
+    date_field: Identifier | None = None
 
 
 AlertRule = Annotated[MatchRule | ThresholdRule | RecurrenceRule, Field(discriminator="type")]

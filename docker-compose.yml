@@ -21,6 +21,7 @@ services:
       SENTINEL_ENV: dev
       SENTINEL_DATABASE_URL: postgresql+asyncpg://sentinel:sentinel@db:5432/sentinel
       SENTINEL_OLLAMA_URL: ${SENTINEL_OLLAMA_URL:-http://host.docker.internal:11434}
+      SENTINEL_WEBHOOK_SECRET: ${SENTINEL_WEBHOOK_SECRET:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -33,6 +34,22 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  worker:
+    build: .
+    command: ["python", "-m", "app.worker"]
+    environment:
+      SENTINEL_ENV: dev
+      SENTINEL_DATABASE_URL: postgresql+asyncpg://sentinel:sentinel@db:5432/sentinel
+      SENTINEL_OLLAMA_URL: ${SENTINEL_OLLAMA_URL:-http://host.docker.internal:11434}
+      SENTINEL_WATCH_DIR: /inbox
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./inbox:/inbox
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   pgdata:
