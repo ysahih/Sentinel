@@ -114,7 +114,21 @@ test("a viewer signs in with a token and cannot approve", async ({ page }) => {
   const approval = page.getByRole("region", { name: "The agent wants to run create_alert" });
   await expect(approval.getByText("with the viewer role, which cannot approve actions")).toBeVisible();
   await expect(approval.getByRole("button", { name: "Approve and run" })).toHaveCount(0);
+  await expect(page.getByText("Starting a task needs the operator role")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start task" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(approval.getByRole("button", { name: "Approve and run" })).toBeVisible();
+});
+
+test("pages load without console errors, including CSP violations", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  for (const section of ["ask", "documents", "agent", "alerts"]) {
+    await page.goto(`/ui/it-ops/${section}`);
+    await page.waitForLoadState("networkidle");
+  }
+  expect(errors).toEqual([]);
 });
