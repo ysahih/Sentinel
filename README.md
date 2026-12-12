@@ -31,6 +31,17 @@ make migrate
 uv run uvicorn app.main:create_app --factory --reload
 ```
 
+## Web interface
+
+The API serves the interface at <http://localhost:8000/ui/> once it is built (`make web`; the Docker image builds it). Pick a pack, then:
+
+- **Ask**: answers with numbered markers; the quoted passage for each marker sits in the margin next to the answer.
+- **Documents**: upload PDF, DOCX or Markdown files and see the fields extracted from them.
+- **Agent**: start a task, follow each step, and approve or reject proposed actions.
+- **Alerts**: acknowledge or resolve alerts raised by rules or by approved agent actions.
+
+For development, `make web-dev` serves it with hot reload on port 5173 and proxies API calls to port 8000. Browser tests (`make e2e`, Playwright) start their own backend with a scripted model and a separate `sentinel_e2e` database, so they need Postgres but no model.
+
 ## Automatic processing and alerts
 
 New documents can also arrive without a manual upload. Every document, whatever its source, is indexed, its fields are extracted, and the pack's alert rules (`match`, `threshold`, `recurrence`) are checked against them.
