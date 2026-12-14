@@ -1,0 +1,39 @@
+# Render Blueprint for the free public demo (see docs/deploy.md).
+# Chat and embeddings use Gemini's free tier, so the service fits Render's free 512 MB instance.
+services:
+  - type: web
+    name: sentinel
+    runtime: docker
+    plan: free
+    region: ohio # next to the Neon database (AWS us-east-2)
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/ready
+    # Only Render's proxy reaches the service, so its X-Forwarded-For header is trusted and the
+    # rate limit counts real client addresses.
+    dockerCommand: >-
+      sh -c "alembic upgrade head && exec uvicorn app.main:create_app --factory
+      --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'"
+    envVars:
+      - key: SENTINEL_ENV
+        value: prod
+      - key: SENTINEL_ANONYMOUS_ROLE
+        value: viewer
+      - key: SENTINEL_LLM_PROVIDER
+        value: gemini
+      - key: SENTINEL_EMBEDDING_PROVIDER
+        value: gemini
+      - key: SENTINEL_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: SENTINEL_MCP_HTTP_ENABLED
+        value: "false"
+      - key: SENTINEL_RATE_LIMIT_PER_MINUTE
+        value: "10"
+      - key: SENTINEL_DB_POOL_SIZE
+        value: "3"
+      # Secrets, entered in the Render dashboard or through its API:
+      - key: SENTINEL_DATABASE_URL
+        sync: false
+      - key: SENTINEL_GEMINI_API_KEY
+        sync: false
+      - key: SENTINEL_API_TOKENS
+        sync: false
