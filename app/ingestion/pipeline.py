@@ -74,6 +74,7 @@ class Ingestor:
             and existing is not None
             and existing.content_hash == content_hash
             and existing.document_type == document_type
+            and existing.embedding_model == self._embedder.name
         ):
             return IngestResult(existing, "unchanged")
 
@@ -96,6 +97,7 @@ class Ingestor:
         document.language = _majority_language(chunks)
         document.page_count = loaded.page_count
         document.chunk_count = len(chunks)
+        document.embedding_model = self._embedder.name
         document.extraction_status = extraction_status
         document.extracted = extracted
         document.extraction_error = extraction_error
