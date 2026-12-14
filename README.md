@@ -151,16 +151,16 @@ The threat model and the known gaps are in [docs/security.md](docs/security.md).
 
 ## Evaluation
 
-Each pack ships 40 golden items (questions, questions that must be refused, agent tasks, extraction checks), scored without an LLM judge. Results from the 2026-12-12 runs (Recall@8 for hybrid retrieval, accuracy for QA, success rate for agent tasks):
+Each pack ships 40 golden items (questions, questions that must be refused, agent tasks, extraction checks), scored without an LLM judge. Results from the 2026-12-12 runs, and 2026-12-14 for the Gemini agent column (Recall@8 with local bge-m3 embeddings for hybrid retrieval, accuracy for QA, success rate for agent tasks):
 
 | Pack | Model | Retrieval | QA | Agent | Extraction |
 |---|---|---|---|---|---|
 | it-ops | qwen2.5:7b (local) | 1.0 | 0.92 | 0.88 | 1.0 |
-| it-ops | gemini-3.5-flash-lite (free tier) | 1.0 | 1.0 | 0.88 | 1.0 |
+| it-ops | gemini-3.5-flash-lite (free tier) | 1.0 | 1.0 | 1.0 | 1.0 |
 | qhse | qwen2.5:7b (local) | 0.95 | 0.92 | 0.88 | 1.0 |
-| qhse | gemini-3.5-flash-lite (free tier) | 0.95 | 0.92 | 0.88 | 1.0 |
+| qhse | gemini-3.5-flash-lite (free tier) | 0.95 | 0.92 | 1.0 | 1.0 |
 
-The Gemini agent runs predate a fix for a bug they exposed (see the analysis). Small sets (8 agent tasks per pack), synthetic corpora: see [the analysis](docs/evals.md), [all tables](docs/eval-results.md) and [the method](docs/evals-method.md). Reproduce with `make eval PACK=it-ops` and `make eval-report`.
+Small sets (8 agent tasks per pack), synthetic corpora: see [the analysis](docs/evals.md), [all tables](docs/eval-results.md) and [the method](docs/evals-method.md). Reproduce with `make eval PACK=it-ops` and `make eval-report`.
 
 ## Quality checks
 
