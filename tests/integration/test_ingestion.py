@@ -158,3 +158,39 @@ async def test_all_sample_documents_ingest(db_session: AsyncSession, pack: Pack)
     assert len(extracted) == 6
     assert {r.document.language for r in results} == {"en", "fr"}
     await asyncio.sleep(0)
+
+
+class OtherEmbedding(HashEmbedding):
+    """Same vectors, different model name: stands in for switching embedding models."""
+
+    def __init__(self, dimension: int) -> None:
+        super().__init__(dimension)
+        self.name = "fake/other"
+
+
+async def test_switching_embedding_model_reindexes_and_mixed_index_is_refused(
+    db_session: AsyncSession, postgres_url: str
+) -> None:
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+    from app.runtime import IndexMismatchError, check_index
+
+    note = b"# Garden\n\nWater the tomatoes."
+    first = await _ingestor(db_session).ingest(
+        DUMMY, filename="g.md", content=note, document_type="note"
+    )
+    assert first.document.embedding_model == "fake/hash"
+    chat = ScriptedChat(['{"topic": "garden", "priority": 1}'])
+    switched = Ingestor(db_session, embedder=OtherEmbedding(1024), chat=chat)
+    again = await switched.ingest(DUMMY, filename="g.md", content=note, document_type="note")
+    assert again.outcome == "updated"
+    assert again.document.embedding_model == "fake/other"
+
+    engine = create_async_engine(postgres_url)
+    sessionmaker = async_sessionmaker(engine)
+    await check_index(sessionmaker, "fake/other")
+    with pytest.raises(
+        IndexMismatchError, match="indexed with fake/other but this process embeds with fake/hash"
+    ):
+        await check_index(sessionmaker, "fake/hash")
+    await engine.dispose()

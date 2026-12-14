@@ -46,6 +46,7 @@ class Document(Base):
     language: Mapped[str] = mapped_column(String(8))
     page_count: Mapped[int | None] = mapped_column(Integer)
     chunk_count: Mapped[int] = mapped_column(Integer, default=0)
+    embedding_model: Mapped[str | None] = mapped_column(String(128))
     extraction_status: Mapped[str] = mapped_column(String(16))
     extraction_error: Mapped[str | None] = mapped_column(Text)
     extracted: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
