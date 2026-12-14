@@ -58,4 +58,7 @@ class EmbeddingModel(Protocol):
     name: str
     dimension: int
 
-    async def embed(self, texts: Sequence[str]) -> list[list[float]]: ...
+    async def embed(self, texts: Sequence[str], *, query: bool = False) -> list[list[float]]:
+        """Embed documents, or a search query when ``query`` is set. Models that are not
+        trained asymmetrically ignore the flag."""
+        ...

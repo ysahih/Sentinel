@@ -1,6 +1,7 @@
 """Google Gemini (free tier) over the public REST API."""
 
 import json
+import math
 import time
 from collections.abc import AsyncIterator, Sequence
 from typing import Any
@@ -82,3 +83,49 @@ class GeminiChat:
                 piece = _text(json.loads(line[5:].strip()))
                 if piece:
                     yield piece
+
+
+class GeminiEmbedding:
+    """``gemini-embedding-001`` truncated to the index dimension (Matryoshka embeddings).
+
+    Truncated vectors are not unit length, so they are normalised here, as Google advises for
+    any dimension below 3,072.
+    """
+
+    BATCH = 100  # the API's limit per batchEmbedContents call
+
+    def __init__(self, client: JsonHttpClient, model: str, dimension: int) -> None:
+        self._client = client
+        self._model = model
+        self.name = f"gemini/{model}"
+        self.dimension = dimension
+
+    async def embed(self, texts: Sequence[str], *, query: bool = False) -> list[list[float]]:
+        task = "RETRIEVAL_QUERY" if query else "RETRIEVAL_DOCUMENT"
+        vectors: list[list[float]] = []
+        for start in range(0, len(texts), self.BATCH):
+            batch = texts[start : start + self.BATCH]
+            body = await self._client.post(
+                f"/models/{self._model}:batchEmbedContents",
+                {
+                    "requests": [
+                        {
+                            "model": f"models/{self._model}",
+                            "content": {"parts": [{"text": text}]},
+                            "taskType": task,
+                            "outputDimensionality": self.dimension,
+                        }
+                        for text in batch
+                    ]
+                },
+            )
+            values = [item["values"] for item in body.get("embeddings", [])]
+            if len(values) != len(batch) or any(len(v) != self.dimension for v in values):
+                raise LLMError(f"{self.name} returned an unexpected number or size of vectors")
+            vectors.extend(_unit(v) for v in values)
+        return vectors
+
+
+def _unit(vector: list[float]) -> list[float]:
+    norm = math.sqrt(sum(x * x for x in vector))
+    return [x / norm for x in vector] if norm else vector

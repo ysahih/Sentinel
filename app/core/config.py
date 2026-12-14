@@ -23,7 +23,7 @@ class Settings(BaseSettings):
 
     llm_provider: Literal["ollama", "gemini"] = "ollama"
     chat_model: str = "qwen2.5:7b-instruct"
-    embedding_provider: Literal["ollama", "hash"] = "ollama"
+    embedding_provider: Literal["ollama", "gemini", "hash"] = "ollama"
     embedding_model: str = "bge-m3"
     embedding_dim: int = 1024
     ollama_url: str = "http://localhost:11434"
@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_requests_per_minute: int = 10
+    gemini_embedding_requests_per_minute: int = 60
 
     retrieval_mode: Literal["hybrid", "vector", "keyword"] = "hybrid"
     retrieval_top_k: int = Field(default=8, ge=1, le=50)

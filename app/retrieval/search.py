@@ -108,7 +108,7 @@ class HybridSearcher:
         self, query: str, scope: list[ColumnElement[bool]]
     ) -> dict[uuid.UUID, int]:
         try:
-            (vector,) = await self._embedder.embed([query])
+            (vector,) = await self._embedder.embed([query], query=True)
         except LLMError as exc:
             raise ProviderUnavailableError(f"embedding provider failed: {exc}") from exc
         distance = Chunk.embedding.cosine_distance(vector)

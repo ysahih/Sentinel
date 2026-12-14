@@ -18,7 +18,7 @@ class HashEmbedding:
         self.name = "fake/hash"
         self.dimension = dimension
 
-    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+    async def embed(self, texts: Sequence[str], *, query: bool = False) -> list[list[float]]:
         return [self._vector(t) for t in texts]
 
     def _vector(self, text: str) -> list[float]:

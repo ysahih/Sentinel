@@ -5,7 +5,7 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.llm.base import ChatModel, EmbeddingModel
 from app.llm.fake import HashEmbedding
-from app.llm.gemini import GEMINI_BASE_URL, GeminiChat
+from app.llm.gemini import GEMINI_BASE_URL, GeminiChat, GeminiEmbedding
 from app.llm.http import JsonHttpClient
 from app.llm.limits import RequestQueue
 from app.llm.ollama import OllamaChat, OllamaEmbedding
@@ -34,24 +34,34 @@ def build_providers(settings: Settings) -> Providers:
     )
     closers: list[Callable[[], Awaitable[None]]] = [ollama.aclose]
 
+    def gemini_client(requests_per_minute: int) -> JsonHttpClient:
+        """One client per quota: Gemini limits each model separately."""
+        if settings.gemini_api_key is None:
+            raise ProviderConfigError("SENTINEL_GEMINI_API_KEY is required for Gemini providers")
+        client = JsonHttpClient(
+            GEMINI_BASE_URL,
+            headers={"x-goog-api-key": settings.gemini_api_key.get_secret_value()},
+            timeout_s=settings.llm_timeout_s,
+            queue=RequestQueue(1, requests_per_minute),
+        )
+        closers.append(client.aclose)
+        return client
+
     embedder: EmbeddingModel
     if settings.embedding_provider == "hash":
         embedder = HashEmbedding(settings.embedding_dim)
+    elif settings.embedding_provider == "gemini":
+        embedder = GeminiEmbedding(
+            gemini_client(settings.gemini_embedding_requests_per_minute),
+            settings.embedding_model,
+            settings.embedding_dim,
+        )
     else:
         embedder = OllamaEmbedding(ollama, settings.embedding_model, settings.embedding_dim)
 
     chat: ChatModel
     if settings.llm_provider == "gemini":
-        if settings.gemini_api_key is None:
-            raise ProviderConfigError("SENTINEL_GEMINI_API_KEY is required for llm_provider=gemini")
-        gemini = JsonHttpClient(
-            GEMINI_BASE_URL,
-            headers={"x-goog-api-key": settings.gemini_api_key.get_secret_value()},
-            timeout_s=settings.llm_timeout_s,
-            queue=RequestQueue(1, settings.gemini_requests_per_minute),
-        )
-        closers.append(gemini.aclose)
-        chat = GeminiChat(gemini, settings.gemini_model)
+        chat = GeminiChat(gemini_client(settings.gemini_requests_per_minute), settings.gemini_model)
     else:
         chat = OllamaChat(
             ollama, settings.chat_model, settings.ollama_num_ctx, settings.ollama_num_predict

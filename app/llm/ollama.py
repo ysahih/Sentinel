@@ -93,7 +93,7 @@ class OllamaEmbedding:
         self.name = f"ollama/{model}"
         self.dimension = dimension
 
-    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+    async def embed(self, texts: Sequence[str], *, query: bool = False) -> list[list[float]]:
         if not texts:
             return []
         body = await self._client.post("/api/embed", {"model": self._model, "input": list(texts)})
