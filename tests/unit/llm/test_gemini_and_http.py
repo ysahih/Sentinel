@@ -7,7 +7,7 @@ from pydantic import SecretStr
 from app.core.config import Settings
 from app.llm.base import LLMError, Message, ProviderError
 from app.llm.factory import ProviderConfigError, build_providers
-from app.llm.gemini import GeminiChat
+from app.llm.gemini import GeminiChat, GeminiEmbedding
 from app.llm.http import JsonHttpClient
 from app.llm.ollama import OllamaChat
 
@@ -119,3 +119,56 @@ async def test_factory_gemini_requires_key() -> None:
 
 def test_gemini_key_not_in_repr() -> None:
     assert "topsecret" not in repr(Settings(gemini_api_key=SecretStr("topsecret")))
+
+
+async def test_gemini_embedding_batches_truncates_and_normalises() -> None:
+    calls: list[dict[str, object]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        calls.append(
+            {"path": request.url.path, "n": len(body["requests"]), "req": body["requests"][0]}
+        )
+        return httpx.Response(
+            200, json={"embeddings": [{"values": [3.0, 4.0]}] * len(body["requests"])}
+        )
+
+    client = JsonHttpClient("https://g/v1beta", transport=httpx.MockTransport(handler))
+    embedder = GeminiEmbedding(client, "gemini-embedding-001", 2)
+    vectors = await embedder.embed([f"t{i}" for i in range(150)])
+    assert [c["n"] for c in calls] == [100, 50]
+    assert calls[0]["path"] == "/v1beta/models/gemini-embedding-001:batchEmbedContents"
+    assert calls[0]["req"] == {
+        "model": "models/gemini-embedding-001",
+        "content": {"parts": [{"text": "t0"}]},
+        "taskType": "RETRIEVAL_DOCUMENT",
+        "outputDimensionality": 2,
+    }
+    assert vectors[0] == [0.6, 0.8]
+    assert len(vectors) == 150
+    assert await embedder.embed([]) == []
+    await embedder.embed(["q"], query=True)
+    assert calls[-1]["req"]["taskType"] == "RETRIEVAL_QUERY"  # type: ignore[index]
+
+
+async def test_gemini_embedding_rejects_wrong_size() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"embeddings": [{"values": [1.0, 0.0, 0.0]}]})
+
+    client = JsonHttpClient("https://g", transport=httpx.MockTransport(handler))
+    with pytest.raises(LLMError, match="unexpected number or size"):
+        await GeminiEmbedding(client, "m", 2).embed(["x"])
+
+
+async def test_factory_builds_gemini_embeddings() -> None:
+    settings = Settings(
+        _env_file=None,
+        embedding_provider="gemini",
+        embedding_model="gemini-embedding-001",
+        gemini_api_key=SecretStr("k"),
+    )
+    providers = build_providers(settings)
+    assert providers.embedder.name == "gemini/gemini-embedding-001"
+    await providers.aclose()
+    with pytest.raises(ProviderConfigError):
+        build_providers(Settings(_env_file=None, embedding_provider="gemini"))

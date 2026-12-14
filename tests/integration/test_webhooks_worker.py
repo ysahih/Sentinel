@@ -258,7 +258,7 @@ class FailingEmbedding:
     def __init__(self) -> None:
         self.calls = 0
 
-    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+    async def embed(self, texts: Sequence[str], *, query: bool = False) -> list[list[float]]:
         self.calls += 1
         raise LLMError("embedding backend down")
 
