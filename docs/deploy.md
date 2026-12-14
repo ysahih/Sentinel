@@ -1,6 +1,6 @@
 # Deploying the free demo
 
-The public demo runs on free tiers only. None of these services asks for a payment card.
+The public demo, at [sentinel-75wy.onrender.com/ui](https://sentinel-75wy.onrender.com/ui/), runs on free tiers only. None of these services asks for a payment card.
 
 | Part | Service | Free tier used |
 |---|---|---|
