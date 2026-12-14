@@ -1,0 +1,345 @@
+{
+ "pack": "qhse",
+ "config": {
+  "mode": "hybrid",
+  "top_k": 8,
+  "rerank": false,
+  "name": "hybrid-k8"
+ },
+ "chat_model": "gemini/gemini-3.5-flash-lite",
+ "embedding_model": "gemini/gemini-embedding-001",
+ "duration_s": 45.8,
+ "suites": {
+  "retrieval": {
+   "metrics": {
+    "n": 20,
+    "recall_at_k": 1.0,
+    "recall_at_3": 0.9,
+    "mrr": 0.9225,
+    "latency_p50_ms": 2101.3
+   },
+   "items": [
+    {
+     "id": "qhse-qa-01",
+     "language": "fr",
+     "rank": 5,
+     "sources": [
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf",
+      "PRO-QUA-01-nonconforming-product.docx",
+      "PRO-QUA-01-nonconforming-product.docx",
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf"
+     ],
+     "latency_ms": 4537.6
+    },
+    {
+     "id": "qhse-qa-02",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "PRO-QUA-01-nonconforming-product.docx",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "PRO-QUA-01-nonconforming-product.docx",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "PRO-QUA-01-nonconforming-product.docx",
+      "PRO-QUA-01-nonconforming-product.docx",
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf"
+     ],
+     "latency_ms": 2208.2
+    },
+    {
+     "id": "qhse-qa-03",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "PRO-QUA-01-nonconforming-product.docx",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "PRO-QUA-01-nonconforming-product.docx",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "PRO-QUA-01-nonconforming-product.docx",
+      "PRO-QUA-01-nonconforming-product.docx",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf"
+     ],
+     "latency_ms": 2983.9
+    },
+    {
+     "id": "qhse-qa-04",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "PRO-QUA-01-nonconforming-product.docx",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "PRO-SST-04-incident-reporting.docx",
+      "PRO-SST-04-incident-reporting.docx",
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf",
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf",
+      "PRO-SST-04-incident-reporting.docx"
+     ],
+     "latency_ms": 2174.6
+    },
+    {
+     "id": "qhse-qa-05",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "INC-2026-012-bellerive-chute-pont-roulant.pdf",
+      "PRO-SST-01-travail-en-hauteur.docx"
+     ],
+     "latency_ms": 2233.6
+    },
+    {
+     "id": "qhse-qa-06",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "INC-2026-012-bellerive-chute-pont-roulant.pdf",
+      "INC-2026-012-bellerive-chute-pont-roulant.pdf",
+      "INC-2026-012-bellerive-chute-pont-roulant.pdf",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "INC-2026-012-bellerive-chute-pont-roulant.pdf"
+     ],
+     "latency_ms": 2030.7
+    },
+    {
+     "id": "qhse-qa-07",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "REG-01-arrete-travaux-en-hauteur-2026.md",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "PRO-SST-01-travail-en-hauteur.docx"
+     ],
+     "latency_ms": 2066.9
+    },
+    {
+     "id": "qhse-qa-08",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "REG-01-arrete-travaux-en-hauteur-2026.md",
+      "REG-01-arrete-travaux-en-hauteur-2026.md",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "REG-01-arrete-travaux-en-hauteur-2026.md",
+      "INC-2026-012-bellerive-chute-pont-roulant.pdf"
+     ],
+     "latency_ms": 2568.9
+    },
+    {
+     "id": "qhse-qa-09",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "PRO-SST-02-consignation-loto.docx",
+      "INC-2026-019-montclar-presse-plieuse.pdf",
+      "PRO-SST-02-consignation-loto.docx",
+      "INC-2026-019-montclar-presse-plieuse.pdf",
+      "INC-2026-019-montclar-presse-plieuse.pdf",
+      "PRO-SST-02-consignation-loto.docx",
+      "PRO-SST-02-consignation-loto.docx",
+      "INC-2026-019-montclar-presse-plieuse.pdf"
+     ],
+     "latency_ms": 2101.3
+    },
+    {
+     "id": "qhse-qa-10",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "PRO-SST-03-produits-chimiques.docx",
+      "INC-2026-027-hautval-projection-chimique.pdf",
+      "INC-2026-027-hautval-projection-chimique.pdf",
+      "PRO-SST-03-produits-chimiques.docx",
+      "PRO-SST-03-produits-chimiques.docx",
+      "REG-02-chemical-agents-directive-2026.md",
+      "PRO-SST-03-produits-chimiques.docx",
+      "PRO-SST-03-produits-chimiques.docx"
+     ],
+     "latency_ms": 2274.2
+    },
+    {
+     "id": "qhse-qa-11",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "PRO-SST-03-produits-chimiques.docx",
+      "REG-02-chemical-agents-directive-2026.md",
+      "PRO-SST-03-produits-chimiques.docx",
+      "PRO-SST-03-produits-chimiques.docx",
+      "PRO-SST-03-produits-chimiques.docx",
+      "PRO-SST-03-produits-chimiques.docx",
+      "PRO-SST-03-produits-chimiques.docx",
+      "PRO-SST-03-produits-chimiques.docx"
+     ],
+     "latency_ms": 2072.6
+    },
+    {
+     "id": "qhse-qa-12",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "PRO-SST-04-incident-reporting.docx",
+      "PRO-SST-04-incident-reporting.docx",
+      "PRO-SST-04-incident-reporting.docx",
+      "PRO-SST-04-incident-reporting.docx",
+      "PRO-SST-04-incident-reporting.docx",
+      "PRO-SST-04-incident-reporting.docx",
+      "INC-2026-012-bellerive-chute-pont-roulant.pdf",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf"
+     ],
+     "latency_ms": 2193.7
+    },
+    {
+     "id": "qhse-qa-13",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "PRO-SST-04-incident-reporting.docx",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "INC-2026-019-montclar-presse-plieuse.pdf",
+      "INC-2026-012-bellerive-chute-pont-roulant.pdf",
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf",
+      "INC-2026-041-montclar-slip-near-miss.pdf",
+      "INC-2026-012-bellerive-chute-pont-roulant.pdf",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf"
+     ],
+     "latency_ms": 2133.7
+    },
+    {
+     "id": "qhse-qa-14",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "REG-01-arrete-travaux-en-hauteur-2026.md",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "REG-02-chemical-agents-directive-2026.md",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "REG-01-arrete-travaux-en-hauteur-2026.md",
+      "REG-01-arrete-travaux-en-hauteur-2026.md",
+      "REG-01-arrete-travaux-en-hauteur-2026.md"
+     ],
+     "latency_ms": 2079.2
+    },
+    {
+     "id": "qhse-qa-15",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "REG-02-chemical-agents-directive-2026.md",
+      "REG-02-chemical-agents-directive-2026.md",
+      "REG-02-chemical-agents-directive-2026.md",
+      "REG-02-chemical-agents-directive-2026.md",
+      "REG-02-chemical-agents-directive-2026.md",
+      "REG-01-arrete-travaux-en-hauteur-2026.md",
+      "REG-01-arrete-travaux-en-hauteur-2026.md",
+      "PRO-SST-02-consignation-loto.docx"
+     ],
+     "latency_ms": 1983.5
+    },
+    {
+     "id": "qhse-qa-16",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "REG-02-chemical-agents-directive-2026.md",
+      "PRO-SST-03-produits-chimiques.docx",
+      "INC-2026-027-hautval-projection-chimique.pdf",
+      "REG-01-arrete-travaux-en-hauteur-2026.md",
+      "INC-2026-027-hautval-projection-chimique.pdf",
+      "PRO-SST-01-travail-en-hauteur.docx",
+      "REG-01-arrete-travaux-en-hauteur-2026.md",
+      "REG-02-chemical-agents-directive-2026.md"
+     ],
+     "latency_ms": 2030.5
+    },
+    {
+     "id": "qhse-qa-17",
+     "language": "en",
+     "rank": 4,
+     "sources": [
+      "INC-2026-041-montclar-slip-near-miss.pdf",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "INC-2026-048-hautval-chute-echelle.pdf",
+      "INC-2026-012-bellerive-chute-pont-roulant.pdf",
+      "INC-2026-012-bellerive-chute-pont-roulant.pdf",
+      "INC-2026-041-montclar-slip-near-miss.pdf",
+      "INC-2026-019-montclar-presse-plieuse.pdf",
+      "INC-2026-048-hautval-chute-echelle.pdf"
+     ],
+     "latency_ms": 2011.8
+    },
+    {
+     "id": "qhse-qa-18",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "INC-2026-033-bellerive-nonconforming-shipment.pdf",
+      "INC-2026-048-hautval-chute-echelle.pdf",
+      "INC-2026-041-montclar-slip-near-miss.pdf"
+     ],
+     "latency_ms": 1879.3
+    },
+    {
+     "id": "qhse-qa-19",
+     "language": "fr",
+     "rank": 1,
+     "sources": [
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf"
+     ],
+     "latency_ms": 1878.1
+    },
+    {
+     "id": "qhse-qa-20",
+     "language": "en",
+     "rank": 1,
+     "sources": [
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf",
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf",
+      "PRO-SST-04-incident-reporting.docx",
+      "AUD-2026-02-iso9001-surveillance-montclar.pdf",
+      "AUD-2026-01-audit-interne-iso45001-bellerive.pdf"
+     ],
+     "latency_ms": 2344.2
+    }
+   ]
+  }
+ }
+}
