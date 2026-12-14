@@ -2,6 +2,8 @@
 
 Sentinel reads an organisation's documents and works with them. It answers questions in French or English from those documents only, with quotes that are checked against the source. It extracts fields from each new document and raises alerts on them. It also runs an agent whose changes wait for a person to approve them.
 
+**Live demo:** [sentinel-75wy.onrender.com/ui](https://sentinel-75wy.onrender.com/ui/). Visitors can ask questions and browse documents and alerts; uploads, agent tasks and approvals need a token. It runs on free tiers (Render, Neon, Gemini), so the first visit after 15 idle minutes waits about a minute, and questions fail when the shared Gemini quota runs out. See [deployment](docs/deploy.md).
+
 Everything specific to a domain lives in a **pack**: a folder that declares document types, the fields to extract, alert rules, tools and an evaluation set. The core never mentions a domain. Two packs ship with it: IT operations (runbooks, postmortems, SLO policies) and QHSE (procedures, incident reports, audits), both with synthetic documents.
 
 - **Grounded answers.** Hybrid search (pgvector and Postgres full-text, fused by rank) feeds a model that must cite. Each quote is verified against the passage it claims to come from. When the documents do not answer, Sentinel says so.
