@@ -2,7 +2,7 @@
 
 Every number on this page comes from a result file in [`evals/results/`](../evals/results/). The full tables are generated from those files into [eval-results.md](eval-results.md) (`make eval-report`). The method (golden sets, scoring rules) is described in [evals-method.md](evals-method.md).
 
-Runs: 2026-12-11 and 2026-12-12, on a MacBook (Apple silicon, 16 GB). Embeddings are always local bge-m3 through Ollama. Gemini is the free tier with a client-side cap of 10 requests per minute, so its latencies include waiting for that cap. Each pack has 40 golden items: 20 answerable questions, 6 that must be refused, 8 agent tasks and 6 extraction checks. With 8 agent tasks per pack, one task is 12.5 points, so treat agent differences of one task as noise.
+Runs: 2026-12-11 and 2026-12-12, on a MacBook (Apple silicon, 16 GB). Embeddings are local bge-m3 through Ollama, except in the demo embeddings run below. Gemini is the free tier with a client-side cap of 10 requests per minute, so its latencies include waiting for that cap. Each pack has 40 golden items: 20 answerable questions, 6 that must be refused, 8 agent tasks and 6 extraction checks. With 8 agent tasks per pack, one task is 12.5 points, so treat agent differences of one task as noise.
 
 ## Retrieval
 
@@ -16,6 +16,17 @@ Runs: 2026-12-11 and 2026-12-12, on a MacBook (Apple silicon, 16 GB). Embeddings
 | qhse | vector | 1.0 | 0.90 | 0.85 |
 
 Hybrid search is the default because it is never the worst mode on either pack. Vector search alone misses exact identifiers in it-ops, and keyword search misses paraphrases. The one qhse miss under hybrid search (qhse-qa-17) is an English question about a figure in a table of a French incident report ("Arrêt de travail | Oui, 75 jours"); vector and keyword search each find it at rank 4, but through two different chunks of the report. Fusion works on chunks, so each chunk gets a single contribution and loses to chunks that both rankings share. The keyword ranking also splits the identifier `INC-2026-012` into separate tokens, so an exact identifier match earns no extra weight.
+
+### Demo embeddings
+
+The hosted demo cannot run bge-m3 (see [deploy.md](deploy.md)), so it embeds with `gemini-embedding-001` at 1,024 dimensions. Run on 2026-12-14 against the demo database on Neon, indexed with that model, hybrid search:
+
+| Pack | Embedding model | Recall@8 | Recall@3 | MRR |
+|---|---|---|---|---|
+| it-ops | gemini-embedding-001 | 1.0 | 0.95 | 0.93 |
+| qhse | gemini-embedding-001 | 1.0 | 0.90 | 0.92 |
+
+On these 20 questions per pack it ranks at least as well as bge-m3, and it finds qhse-qa-17, at rank 4. The median query latency of about 2 s is not search time: it comes from the client-side cap of 60 embedding requests per minute, which spaces the queries out.
 
 ## Answers, agent and extraction
 
