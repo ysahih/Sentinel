@@ -22,7 +22,7 @@ With it, hybrid search reaches recall@8 of 1.0 on both packs (MRR 0.93 on it-ops
 
 - `SENTINEL_ENV=prod`, so access control is required;
 - `SENTINEL_ANONYMOUS_ROLE=viewer`, so visitors can ask questions and browse, but cannot upload, start agent tasks, change alerts or approve actions;
-- `SENTINEL_RATE_LIMIT_PER_MINUTE=10`, counted per client address (the start command trusts Render's proxy for `X-Forwarded-For`);
+- `SENTINEL_RATE_LIMIT_PER_MINUTE=10`, counted per client address (`FORWARDED_ALLOW_IPS` makes the server trust Render's proxy for `X-Forwarded-For`);
 - the MCP HTTP endpoint is off.
 
 All visitors share the free Gemini quota. Once it runs out, questions fail with a "rate limited" error until the quota resets.

@@ -8,12 +8,11 @@ services:
     region: ohio # next to the Neon database (AWS us-east-2)
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health/ready
-    # Only Render's proxy reaches the service, so its X-Forwarded-For header is trusted and the
-    # rate limit counts real client addresses.
-    dockerCommand: >-
-      sh -c "alembic upgrade head && exec uvicorn app.main:create_app --factory
-      --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'"
     envVars:
+      # Only Render's proxy reaches the service, so uvicorn trusts its X-Forwarded-For header
+      # and the rate limit counts real client addresses.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
       - key: SENTINEL_ENV
         value: prod
       - key: SENTINEL_ANONYMOUS_ROLE

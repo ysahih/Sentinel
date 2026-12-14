@@ -24,4 +24,5 @@ COPY --from=web --chown=sentinel:sentinel /web/dist /srv/web/dist
 ENV PATH="/srv/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 USER sentinel
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"]
+# Hosts such as Render choose the port through $PORT.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]
