@@ -173,4 +173,4 @@ make audit              # pip-audit and npm audit
 
 ## License
 
-GPL-3.0
+MIT
