@@ -1,0 +1,267 @@
+{
+  "id": "sentinelW2Sheet",
+  "name": "W2 · Incident sheet (Google)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## W2 · Incident sheet (Google)\nThe Google Sheets side of **W2 · Incident to agent with approval**, kept apart so W2 itself needs no Google account.\n\n* **New incident row** watches the tab `INCIDENT_SHEET_NAME` (default *Incidents*) of the spreadsheet `INCIDENT_SHEET_ID` and starts W2 once per new row, without waiting.\n* **Outcome from W2** receives W2's outcome in live mode (an internal webhook with the *n8n webhook token* header) and updates the row whose `incident_id` matches.\n\nColumns: `incident_id`, `pack` (it-ops or qhse), optional `task`; W2 fills `status`, `decision`, `summary`, `citations` and `run_url`. Needs the Google OAuth credentials (docs/integrations/n8n.md). Inactive after import.",
+        "width": 820,
+        "height": 280,
+        "color": 4
+      },
+      "id": "4ece9e81-891b-5007-b44f-ff225f6ece2a",
+      "name": "Note: overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "triggerOAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.INCIDENT_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $env.INCIDENT_SHEET_NAME || 'Incidents' }}"
+        },
+        "event": "rowAdded",
+        "options": {},
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        }
+      },
+      "id": "328e2182-36d4-5ab8-b6d0-83c1ce732a26",
+      "name": "New incident row",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        320
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "incidentSheetTrigger",
+          "name": "Incident sheet trigger (Google)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "sentinelW2Agent",
+          "mode": "id"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "da18d425-04f1-517e-9425-e9794f2453ef",
+      "name": "Start W2 for each row",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sentinel/w2-sheet-outcome",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "91ddc05b-0079-59a9-98af-6127b7aee998",
+      "name": "Outcome from W2",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        560
+      ],
+      "webhookId": "a787fae1-efe5-5ed8-a185-023f2a7ec343",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "n8nWebhookToken",
+          "name": "n8n webhook token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return { json: $json.body || {} };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "6a11e8f3-c08e-558f-8bf0-ecc72d847719",
+      "name": "Outcome fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        180,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.INCIDENT_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $env.INCIDENT_SHEET_NAME || 'Incidents' }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "incident_id": "={{ $json.incident_id }}",
+            "status": "={{ $json.status }}",
+            "decision": "={{ $json.decided }}",
+            "summary": "={{ $json.summary }}",
+            "citations": "={{ ($json.citations || []).join('\\n') }}",
+            "run_url": "={{ $json.run_url }}"
+          },
+          "matchingColumns": [
+            "incident_id"
+          ],
+          "schema": [
+            {
+              "id": "incident_id",
+              "displayName": "incident_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "citations",
+              "displayName": "citations",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "run_url",
+              "displayName": "run_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0dba0677-4c76-5aac-a6f0-3a19c4b964ff",
+      "name": "Update incident row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        400,
+        560
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "incidentSheet",
+          "name": "Incident sheet (Google)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "New incident row": {
+      "main": [
+        [
+          {
+            "node": "Start W2 for each row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outcome from W2": {
+      "main": [
+        [
+          {
+            "node": "Outcome fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outcome fields": {
+      "main": [
+        [
+          {
+            "node": "Update incident row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "timezone": "Europe/Paris"
+  },
+  "active": false
+}

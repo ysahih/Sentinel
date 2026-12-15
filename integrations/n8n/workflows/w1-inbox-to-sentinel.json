@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## W1 · Inbox to Sentinel\nTakes **one attachment**, sends it to the right Sentinel pack through the signed webhook, waits for indexing and extraction, and reports the alerts the document raised.\n\n* **Live:** the workflow *W1 · Inbox trigger (IMAP)* calls this one once per attachment. The report goes to Discord or Slack (`NOTIFY_CHANNEL`, `NOTIFY_WEBHOOK_URL`).\n* **Test mode:** `POST /webhook/sentinel/w1-test` with the header of the credential *n8n test webhooks* and `{message_id, from, subject, filename, content_base64}`. The report is the HTTP response; nothing leaves the machine.",
+        "content": "## W1 · Inbox to Sentinel\nTakes **one attachment**, sends it to the right Sentinel pack through the signed webhook, waits for indexing and extraction, and reports the alerts the document raised.\n\n* **Live:** the workflow *W1 · Inbox trigger (IMAP)* calls this one once per attachment. The report goes to Discord or Slack (`NOTIFY_CHANNEL`, `NOTIFY_WEBHOOK_URL`).\n* **Test mode:** `POST /webhook/sentinel/w1-test` with the header of the credential *n8n webhook token* and `{message_id, from, subject, filename, content_base64}`. The report is the HTTP response; nothing leaves the machine.",
         "width": 900,
         "height": 260,
         "color": 4
@@ -37,8 +37,8 @@
       "webhookId": "7a05a44b-8f97-5cec-96c5-c876c757f0cc",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "n8nTestWebhooks",
-          "name": "n8n test webhooks"
+          "id": "n8nWebhookToken",
+          "name": "n8n webhook token"
         }
       }
     },
