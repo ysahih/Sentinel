@@ -38,6 +38,7 @@ async def list_alerts(
     pack: PackDep,
     session: SessionDep,
     status: Annotated[AlertStatus | None, Query()] = None,
+    document_id: Annotated[uuid.UUID | None, Query(description="Only this document's")] = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
 ) -> list[AlertOut]:
     query = (
@@ -45,6 +46,8 @@ async def list_alerts(
     )
     if status:
         query = query.where(Alert.status == status)
+    if document_id:
+        query = query.where(Alert.document_id == document_id)
     return [AlertOut.model_validate(a) for a in await session.scalars(query)]
 
 
