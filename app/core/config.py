@@ -98,6 +98,12 @@ class Settings(BaseSettings):
         query.pop("channel_binding", None)
         return url.set(query=query).render_as_string(hide_password=False)
 
+    @field_validator("anonymous_role", mode="before")
+    @classmethod
+    def _anonymous_role(cls, value: object) -> object:
+        """An empty value, as Docker Compose passes an unset variable, means not set."""
+        return None if value == "" else value
+
     @field_validator("webhook_secret", mode="before")
     @classmethod
     def _webhook_secret(cls, value: object) -> object:
