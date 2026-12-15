@@ -221,3 +221,18 @@ def test_cli_export_reports_an_empty_export(
     monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b"")))
     assert cli.main(["export"]) == 1
     assert "exported nothing" in capsys.readouterr().err
+
+
+def test_render_credentials_uses_defaults_for_unset_variables() -> None:
+    stub = {
+        "id": "inboxImap",
+        "name": "Inbox (IMAP)",
+        "type": "imap",
+        "data": {"user": "${USER_VAR}", "host": "${HOST_VAR:-imap.example.test}", "port": 993},
+    }
+    assert render_credentials([stub], {"USER_VAR": "me"})[0]["data"] == {
+        "user": "me",
+        "host": "imap.example.test",
+        "port": 993,
+    }
+    assert render_credentials([stub], {"HOST_VAR": "h"}) == []

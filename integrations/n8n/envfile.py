@@ -67,6 +67,9 @@ def prepare(path: Path, example: Path) -> list[str]:
     if "N8N_ENCRYPTION_KEY" not in values:
         updates["N8N_ENCRYPTION_KEY"] = secrets.token_hex(32)
         notes.append("generated N8N_ENCRYPTION_KEY (keep it: n8n's credentials depend on it)")
+    if "N8N_TEST_WEBHOOK_TOKEN" not in values:
+        updates["N8N_TEST_WEBHOOK_TOKEN"] = secrets.token_urlsafe(32)
+        notes.append("generated N8N_TEST_WEBHOOK_TOKEN for the workflows' test-mode webhooks")
     if "SENTINEL_WEBHOOK_SECRET" not in values:
         updates["SENTINEL_WEBHOOK_SECRET"] = secrets.token_urlsafe(32)
         notes.append("generated SENTINEL_WEBHOOK_SECRET, shared by Sentinel and n8n")
