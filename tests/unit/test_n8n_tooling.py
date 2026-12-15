@@ -10,6 +10,7 @@ from app.core.auth import authenticate, hash_token
 from integrations.n8n import __main__ as cli
 from integrations.n8n.envfile import prepare, read_env, write_values
 from integrations.n8n.workflow_files import (
+    PLACEHOLDER,
     WorkflowExportError,
     credential_ids,
     export_archive,
@@ -119,9 +120,12 @@ def test_credential_ids_reads_an_export_or_a_message() -> None:
 def test_repository_stubs_hold_placeholders_only() -> None:
     stubs = load_stubs(Path(cli.HERE / "credentials.json"))
     assert {stub["name"] for stub in stubs} >= {"Sentinel operator", "Sentinel approver"}
-    ids = {stub["id"] for stub in stubs}
     for stub in stubs:
-        assert render_credentials([stub], {}, ids) == ([], [stub["name"]])
+        # Every text value comes from the environment (a default may be written here), except
+        # the header name of header credentials, which is not a secret.
+        values = [v for k, v in stub["data"].items() if isinstance(v, str) and k != "name"]
+        assert values
+        assert all(PLACEHOLDER.search(value) for value in values), stub["name"]
 
 
 def _workflow(**overrides: Any) -> dict[str, Any]:
