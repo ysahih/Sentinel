@@ -1,0 +1,948 @@
+{
+  "id": "sentinelW1Inbox",
+  "name": "W1 · Inbox to Sentinel",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## W1 · Inbox to Sentinel\nTakes **one attachment**, sends it to the right Sentinel pack through the signed webhook, waits for indexing and extraction, and reports the alerts the document raised.\n\n* **Live:** the workflow *W1 · Inbox trigger (IMAP)* calls this one once per attachment. The report goes to Discord or Slack (`NOTIFY_CHANNEL`, `NOTIFY_WEBHOOK_URL`).\n* **Test mode:** `POST /webhook/sentinel/w1-test` with the header of the credential *n8n test webhooks* and `{message_id, from, subject, filename, content_base64}`. The report is the HTTP response; nothing leaves the machine.",
+        "width": 900,
+        "height": 260,
+        "color": 4
+      },
+      "id": "ab894f15-baa6-5482-960a-d487ba01a1b5",
+      "name": "Note: overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sentinel/w1-test",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a0790e35-4926-5d7d-a44f-b7a1925e9c9b",
+      "name": "Test request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "7a05a44b-8f97-5cec-96c5-c876c757f0cc",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "n8nTestWebhooks",
+          "name": "n8n test webhooks"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "d96c7aca-1836-5277-853d-395c14565076",
+      "name": "From IMAP trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One attachment per run, from the test request body or from the IMAP trigger workflow.\nconst fromTest = $('Test request').isExecuted;\nconst input = fromTest ? ($json.body || {}) : $json;\nreturn {\n  json: {\n    mode: fromTest ? 'test' : 'live',\n    message_id: String(input.message_id || ''),\n    from: String(input.from || ''),\n    subject: String(input.subject || ''),\n    filename: String(input.filename || '').split('/').pop(),\n    content_base64: String(input.content_base64 || ''),\n  },\n};\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "2b7bc4ed-4228-5330-8970-176766e02cde",
+      "name": "Attachment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Routing rules\nEdit the table in **Route to pack**: the first rule whose patterns all match the sender, subject or file name decides the pack and document type. Only PDF, DOCX and Markdown files are sent; anything else is reported as skipped.",
+        "width": 420,
+        "height": 160,
+        "color": 7
+      },
+      "id": "ed2594b2-6ac4-5535-8748-a3920b437f85",
+      "name": "Note: routing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Editable routing table: the first rule whose patterns all match wins.\n// `from`, `subject` and `filename` are regular expressions; leave a field out to ignore it.\nconst RULES = [\n  { subject: /post-?mortem|PM-\\d{4}-\\d+/i, pack: 'it-ops', document_type: 'postmortem' },\n  { subject: /runbook|RB-\\d+/i, pack: 'it-ops', document_type: 'runbook' },\n  { subject: /\\bSLO\\b|error budget|on-?call policy/i, pack: 'it-ops', document_type: 'policy' },\n  { subject: /incident report|rapport d'incident|presqu|near.?miss|INC-\\d{4}-\\d+/i, pack: 'qhse', document_type: 'incident_report' },\n  { subject: /\\baudit\\b/i, pack: 'qhse', document_type: 'audit_report' },\n  { subject: /proc[ée]dure|PRO-[A-Z]+-\\d+/i, pack: 'qhse', document_type: 'procedure' },\n];\nconst ALLOWED = ['.pdf', '.docx', '.md'];\n\nconst item = $json;\nconst extension = (item.filename.match(/\\.[^.]+$/) || [''])[0].toLowerCase();\nlet skipped = '';\nlet route = null;\nif (!item.content_base64) skipped = 'no file content';\nelse if (!ALLOWED.includes(extension)) skipped = `${extension || 'no extension'} files are not sent`;\nelse {\n  route = RULES.find((rule) => ['from', 'subject', 'filename'].every(\n    (field) => !rule[field] || rule[field].test(item[field])));\n  if (!route) skipped = 'no routing rule matches';\n}\nreturn { json: { ...item, pack: route ? route.pack : '', document_type: route ? route.document_type : '', skipped } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "fabcf955-f8b6-50e4-95ea-ab9e7fee34b4",
+      "name": "Route to pack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ab875bcd-5790-5cf0-86d4-9a9048d5a28e",
+              "leftValue": "={{ !$json.skipped }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "e9d8e8ee-ad5b-58fe-923c-e1b85910810d",
+      "name": "Routed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Signed submission\n**Sign request** computes `X-Sentinel-Signature: sha256=HMAC(secret, \"<timestamp>.<body>\")` with `SENTINEL_WEBHOOK_SECRET`, exactly as Sentinel checks it. `Idempotency-Key` is the message id and file name, so a redelivered email is not indexed twice. HTTP nodes retry 3 times, 3 s apart.",
+        "width": 460,
+        "height": 180,
+        "color": 7
+      },
+      "id": "097bd6c4-c2d6-5020-816b-a616f829b34a",
+      "name": "Note: submit",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        920,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n// The exact bytes that are signed are the bytes that are sent.\nconst body = JSON.stringify({\n  filename: $json.filename,\n  document_type: $json.document_type,\n  content_base64: $json.content_base64,\n});\nconst timestamp = String(Math.floor(Date.now() / 1000));\nconst signature = 'sha256=' + crypto\n  .createHmac('sha256', $env.SENTINEL_WEBHOOK_SECRET)\n  .update(`${timestamp}.${body}`)\n  .digest('hex');\nlet key = $json.message_id\n  ? `${$json.message_id}:${$json.filename}`\n  : 'sha256:' + crypto.createHash('sha256').update(body).digest('hex');\nif (key.length > 200) key = 'sha256:' + crypto.createHash('sha256').update(key).digest('hex');\nreturn { json: { pack: $json.pack, body, timestamp, signature, idempotency_key: key } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "b966c781-ad3e-5bcc-be48-8a293c0eb56a",
+      "name": "Sign request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SENTINEL_URL }}/packs/{{ $json.pack }}/webhooks/documents",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Sentinel-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-Sentinel-Signature",
+              "value": "={{ $json.signature }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotency_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "b45eece0-989c-5b09-b419-31a5f8b1067f",
+      "name": "Submit to Sentinel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "content": "### Wait for processing\nPolls the job every 2 s, for up to 3 minutes, until it has `succeeded` or `failed`; then reads the open alerts raised for this document (`GET /packs/<pack>/alerts?document_id=`).",
+        "width": 700,
+        "height": 160,
+        "color": 7
+      },
+      "id": "8a0a21d7-1cda-5645-b9a1-9185e0788da5",
+      "name": "Note: poll",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "id": "a38ec074-b219-5c07-a4d5-486622b7bcf9",
+      "name": "Wait 2 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        200
+      ],
+      "webhookId": "41c2b909-fec5-5292-b95f-b0f6bdb778e1"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SENTINEL_URL }}/jobs/{{ $('Submit to Sentinel').first().json.job.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "299b1568-c548-54ce-94bf-605b7edf3079",
+      "name": "Get job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sentinelOperator",
+          "name": "Sentinel operator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d4ebb31a-1162-56a3-a2e9-39907cade575",
+              "leftValue": "={{ ['succeeded', 'failed'].includes($json.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "32a6b988-348c-52aa-8f32-8465b54295ae",
+      "name": "Job finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9cd127ff-9180-5cae-8c46-1c51b5c015ef",
+              "leftValue": "={{ $runIndex < 90 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "933799ba-65bd-53b1-bcd7-81724b0659ff",
+      "name": "Keep waiting?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "58819295-9609-5142-a3b0-1c3adc00aa05",
+              "leftValue": "={{ $json.status === 'succeeded' && !!$json.document_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "4cc56645-c1b0-5c0a-8632-bb3ff065d6ab",
+      "name": "Indexed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SENTINEL_URL }}/packs/{{ $('Route to pack').first().json.pack }}/alerts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "open"
+            },
+            {
+              "name": "document_id",
+              "value": "={{ $json.document_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "2ddc4847-21a2-5f8c-97f4-695fb02c77cc",
+      "name": "Open alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sentinelOperator",
+          "name": "Sentinel operator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const job = $('Get job').last().json;\nconst submitted = $('Submit to Sentinel').first().json;\nconst alerts = $input.all().map((item) => item.json).filter((alert) => alert && alert.id);\nreturn [{ json: {\n  status: 'indexed',\n  duplicate: Boolean(submitted.duplicate),\n  job_id: job.id,\n  document_id: job.document_id,\n  outcome: job.result && job.result.outcome,\n  alerts: alerts.map(({ id, severity, message, rule_id }) => ({ id, severity, message, rule_id })),\n} }];\n"
+      },
+      "id": "c22c9731-b5a5-5e61-9986-8126a043d42c",
+      "name": "Indexed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const job = $('Get job').last().json;\nreturn { json: { status: 'failed', job_id: job.id, detail: job.error || `job ended as ${job.status}` } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "59c3e361-c6fe-54d0-a7de-57ca3ae8dc44",
+      "name": "Processing failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const job = $('Get job').last().json;\nreturn { json: { status: 'timed_out', job_id: job.id, detail: `job still ${job.status} after 3 minutes` } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "4db46ec1-575b-5116-8a3f-cfc39bdba949",
+      "name": "Timed out",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Error output of an HTTP node: Sentinel refused the request or could not be reached.\nconst error = $json.error || {};\nreturn { json: { status: 'error', detail: String(error.message || error.description || JSON.stringify($json)).slice(0, 500) } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "8d4906d2-35e2-5589-a989-fa4977d35f6d",
+      "name": "Request failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return { json: { status: 'skipped', detail: $json.skipped } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "a5dc202f-080e-55a6-a3be-e529519062a3",
+      "name": "Skipped",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Report\n**Report** writes one summary per attachment. Test mode answers the HTTP request with it; live mode posts it to the chat webhook if `NOTIFY_WEBHOOK_URL` is set.",
+        "width": 700,
+        "height": 140,
+        "color": 7
+      },
+      "id": "81f99e74-66f3-5312-b984-8b29f7f8a131",
+      "name": "Note: report",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $('Route to pack').first().json;\nconst result = $json;\nconst lines = [`**${source.filename || 'attachment'}** from ${source.from || 'unknown sender'} (“${source.subject}”)`];\nif (result.status === 'indexed') {\n  lines.push(`${result.duplicate ? 'Already received' : 'Indexed'} in ${source.pack} as ${source.document_type}.`);\n  if (result.alerts.length) {\n    lines.push(`${result.alerts.length} open alert(s):`);\n    for (const alert of result.alerts) lines.push(`• [${alert.severity}] ${alert.message}`);\n  } else {\n    lines.push('No open alert for this document.');\n  }\n} else {\n  lines.push(`Not indexed (${result.status}): ${result.detail}`);\n}\nreturn { json: {\n  mode: source.mode,\n  message_id: source.message_id,\n  filename: source.filename,\n  pack: source.pack,\n  document_type: source.document_type,\n  ...result,\n  text: lines.join('\\n'),\n} };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "d8a7e974-72d8-578c-af2d-b295fb78a891",
+      "name": "Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "931e3f65-f8bd-55d6-978c-412537cdee48",
+              "leftValue": "={{ $json.mode === 'test' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "99bdcaf4-ea8c-52c4-9c8a-00c02afa2a80",
+      "name": "Test mode?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "bb0f9b2e-89cb-5a2b-bb5d-20bea6254642",
+      "name": "Respond with report",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3360,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7357bb45-b7cb-5998-9b24-563ad979369d",
+              "leftValue": "={{ !!$env.NOTIFY_WEBHOOK_URL }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "1031c675-9d7a-56b2-934f-96c7dee08c4b",
+      "name": "Chat configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3360,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns this item's `text` into the body that the chosen chat expects.\n// NOTIFY_CHANNEL is \"discord\" (default) or \"slack\"; both take an incoming-webhook URL.\nconst text = String($json.text || '').slice(0, 1900);\nconst channel = String($env.NOTIFY_CHANNEL || 'discord').toLowerCase();\nreturn { json: { channel, payload: channel === 'slack' ? { text } : { content: text } } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "d887f4c5-f134-53b4-9cf8-9173355878db",
+      "name": "Chat message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTIFY_WEBHOOK_URL }}",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "9081ead8-e903-505b-b082-2ff830609af7",
+      "name": "Post to chat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3840,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Test request": {
+      "main": [
+        [
+          {
+            "node": "Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "From IMAP trigger": {
+      "main": [
+        [
+          {
+            "node": "Attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attachment": {
+      "main": [
+        [
+          {
+            "node": "Route to pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route to pack": {
+      "main": [
+        [
+          {
+            "node": "Routed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Routed?": {
+      "main": [
+        [
+          {
+            "node": "Sign request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign request": {
+      "main": [
+        [
+          {
+            "node": "Submit to Sentinel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit to Sentinel": {
+      "main": [
+        [
+          {
+            "node": "Wait 2 s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Request failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 2 s": {
+      "main": [
+        [
+          {
+            "node": "Get job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get job": {
+      "main": [
+        [
+          {
+            "node": "Job finished?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Request failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job finished?": {
+      "main": [
+        [
+          {
+            "node": "Indexed?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keep waiting?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep waiting?": {
+      "main": [
+        [
+          {
+            "node": "Wait 2 s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Timed out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Indexed?": {
+      "main": [
+        [
+          {
+            "node": "Open alerts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Processing failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open alerts": {
+      "main": [
+        [
+          {
+            "node": "Indexed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Request failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Indexed": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processing failed": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timed out": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request failed": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skipped": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report": {
+      "main": [
+        [
+          {
+            "node": "Test mode?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test mode?": {
+      "main": [
+        [
+          {
+            "node": "Respond with report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat configured?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat configured?": {
+      "main": [
+        [
+          {
+            "node": "Chat message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat message": {
+      "main": [
+        [
+          {
+            "node": "Post to chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "timezone": "Europe/Paris"
+  },
+  "active": false
+}

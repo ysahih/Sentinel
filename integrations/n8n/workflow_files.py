@@ -1,8 +1,9 @@
 """Move credentials and workflows between the repository and a running n8n.
 
-Credential stubs name the .env variables that hold their values; values are filled in at import
-time and never written to the repository. Exported workflows are reduced to what the repository
-needs, and every credential they use must be one of the stubs.
+Credential stubs name the .env variables that hold their values, as ``${NAME}`` or
+``${NAME:-default}``; values are filled in at import time and never written to the repository.
+Exported workflows are reduced to what the repository needs, and every credential they use must
+be one of the stubs.
 """
 
 import io
@@ -10,10 +11,11 @@ import json
 import re
 import tarfile
 from collections.abc import Mapping
+from functools import partial
 from pathlib import Path
 from typing import Any
 
-PLACEHOLDER = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
+PLACEHOLDER = re.compile(r"\$\{([A-Z][A-Z0-9_]*)(?::-([^}]*))?\}")
 # Top-level workflow fields kept in the repository; the rest is instance state (timestamps,
 # version ids, sharing, pinned test data, polling state).
 WORKFLOW_FIELDS = ("id", "name", "nodes", "connections", "settings")
@@ -37,12 +39,17 @@ def render_credentials(stubs: list[dict[str, Any]], env: Mapping[str, str]) -> l
     rendered = []
     for stub in stubs:
         text = json.dumps(stub["data"])
-        names = set(PLACEHOLDER.findall(text))
-        if any(not env.get(name) for name in names):
+        values = {name: env.get(name) or default for name, default in PLACEHOLDER.findall(text)}
+        if not all(values.values()):
             continue
-        data = PLACEHOLDER.sub(lambda match: json.dumps(env[match.group(1)])[1:-1], text)
+        data = PLACEHOLDER.sub(partial(_fill, values), text)
         rendered.append({**stub, "data": json.loads(data)})
     return rendered
+
+
+def _fill(values: Mapping[str, str], match: re.Match[str]) -> str:
+    # Escaped as a JSON string body, so quotes and backslashes in a value stay valid JSON.
+    return json.dumps(values[match.group(1)])[1:-1]
 
 
 def file_name(workflow_name: str) -> str:
