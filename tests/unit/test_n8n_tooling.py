@@ -213,3 +213,11 @@ def test_cli_env_credentials_and_export(
     assert cli.main(["export"]) == 0
     assert "wrote workflows/w1-inbox-to-sentinel.json" in capsys.readouterr().err
     assert (here / "workflows" / "w1-inbox-to-sentinel.json").exists()
+
+
+def test_cli_export_reports_an_empty_export(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b"")))
+    assert cli.main(["export"]) == 1
+    assert "exported nothing" in capsys.readouterr().err

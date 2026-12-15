@@ -33,8 +33,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"skipped {name!r}: its variables are not set", file=sys.stderr)
         json.dump(rendered, sys.stdout)
     else:
+        archive = sys.stdin.buffer.read()
+        if not archive:
+            print("n8n exported nothing: does it hold any workflow?", file=sys.stderr)
+            return 1
         stubs = load_stubs(HERE / "credentials.json")
-        for name in export_archive(sys.stdin.buffer.read(), stubs, HERE / "workflows"):
+        for name in export_archive(archive, stubs, HERE / "workflows"):
             print(f"wrote workflows/{name}", file=sys.stderr)
     return 0
 
