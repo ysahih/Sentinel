@@ -11,21 +11,38 @@ make n8n-down
 
 The editor is at http://localhost:5678, bound to localhost only.
 
+## Workflows
+
+Each workflow has sticky notes on its canvas explaining each section, an error path that reports failures instead of dropping them, and a test mode that needs no external account: a webhook protected by the *n8n webhook token* header (`X-Test-Token`), answering with what the live version would send.
+
+| File | Workflow | Live trigger and output | Test mode |
+|---|---|---|---|
+| `w1-inbox-to-sentinel.json` | W1 · Inbox to Sentinel | called by the IMAP trigger; report to Discord or Slack | `POST /webhook/sentinel/w1-test` |
+| `w1-inbox-trigger-imap.json` | W1 · Inbox trigger (IMAP) | new email; one W1 run per PDF, DOCX or Markdown attachment | (uses W1's) |
+| `w2-incident-to-agent-with-approval.json` | W2 · Incident to agent with approval | called by the sheet workflow; approval and outcome in chat | `POST /webhook/sentinel/w2-test` |
+| `w2-incident-sheet-google.json` | W2 · Incident sheet (Google) | new row starts W2; W2's outcome updates the row | (uses W2's) |
+| `w3-weekly-digest.json` | W3 · Weekly digest | Monday 08:30 Europe/Paris; email over SMTP, else chat | `POST /webhook/sentinel/w3-test` |
+| `w4-chat-agent-using-sentinel-over-mcp.json` | W4 · Chat agent using Sentinel over MCP | chat panel in the editor; tools from Sentinel's `/mcp` | `POST /webhook/sentinel/w4-test` |
+
+`make n8n-import` publishes the four workflows with a test mode. The IMAP and Google Sheets workflows stay inactive until their credentials are filled in.
+
+HTTP nodes retry up to 3 times at a fixed interval (n8n's built-in retry has no exponential backoff) and have a timeout.
+
 ## Tokens and roles
 
 `make n8n-up` creates two Sentinel API tokens for n8n, stores them in `.env` and adds their hashes to `SENTINEL_API_TOKENS`. If no token existed before, it also sets `SENTINEL_ANONYMOUS_ROLE=approver`, so local use without a token works as it did.
 
 | n8n credential | Sentinel token | Role | Used by |
 |---|---|---|---|
-| Sentinel operator | `n8n-operator` | operator | W1 (job and alert reads), W2 (starting agent runs), W3 (questions) |
-| Sentinel approver | `n8n-approver` | approver | W2 only: relays the decision a person made in chat |
+| Sentinel operator | `n8n-operator` | operator | W1 (job and alert reads), W2 (starting and reading agent runs), W3 (questions, alerts, documents), W4 (MCP) |
+| Sentinel approver | `n8n-approver` | approver | W2 only: relays the decision a person made from the chat link |
 
-W1 does not need a token to submit documents: its requests are signed with `SENTINEL_WEBHOOK_SECRET` instead. W4 talks to Sentinel's MCP endpoint with the operator token.
+W1 does not need a token to submit documents: its requests are signed with `SENTINEL_WEBHOOK_SECRET` instead.
 
 ## Credentials
 
-[`credentials.json`](credentials.json) lists the credentials the workflows use, by name and fixed id. Values are `${VARIABLE}` placeholders filled from `.env` (or the environment) at import time and sent to the container through a pipe. A credential whose variables are not set is skipped, so a re-import never blanks one completed in the editor.
+[`credentials.json`](credentials.json) lists the credentials the workflows use, by name and fixed id. Values are `${VARIABLE}` or `${VARIABLE:-default}` placeholders filled from `.env` (or the environment) at import time and sent to the container through a pipe. A credential whose variables are not set is created empty if n8n does not have it yet, so workflows using it can be published, and left as it is otherwise, so a re-import never blanks values entered in the editor.
 
 ## Exporting
 
-`make n8n-export` keeps each workflow's id, name, nodes, connections and settings, and drops instance state (timestamps, version ids, sharing, pinned test data, polling state). Every credential a workflow uses must have a stub in `credentials.json`; otherwise the export stops and names it.
+`make n8n-export` keeps each workflow's id, name, nodes, connections and settings, and drops instance state (timestamps, version ids, sharing, pinned test data, polling state). Every credential a workflow uses must have a stub in `credentials.json`; otherwise the export stops and names it. Files are named after the workflow.
