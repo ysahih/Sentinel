@@ -23,6 +23,7 @@ services:
       SENTINEL_OLLAMA_URL: ${SENTINEL_OLLAMA_URL:-http://host.docker.internal:11434}
       SENTINEL_WEBHOOK_SECRET: ${SENTINEL_WEBHOOK_SECRET:-}
       SENTINEL_API_TOKENS: ${SENTINEL_API_TOKENS:-[]}
+      SENTINEL_ANONYMOUS_ROLE: ${SENTINEL_ANONYMOUS_ROLE:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -52,5 +53,45 @@ services:
       api:
         condition: service_healthy
 
+  # Workflow automation, only with `--profile automation` (make n8n-up). See docs/integrations/n8n.md.
+  n8n:
+    image: n8nio/n8n:3.6.4
+    profiles: ["automation"]
+    environment:
+      N8N_ENCRYPTION_KEY_FILE: /run/secrets/n8n_encryption_key
+      WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://localhost:5678/}
+      GENERIC_TIMEZONE: Europe/Paris
+      TZ: Europe/Paris
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_PUBLIC_API_DISABLED: "true"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      # The editor is served over plain HTTP on localhost; set to true behind HTTPS.
+      N8N_SECURE_COOKIE: ${N8N_SECURE_COOKIE:-false}
+      # Workflows read SENTINEL_URL and SENTINEL_WEBHOOK_SECRET from this environment, which
+      # holds nothing else secret: the encryption key comes from a file.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      SENTINEL_URL: ${N8N_SENTINEL_URL:-http://api:8000}
+      SENTINEL_WEBHOOK_SECRET: ${SENTINEL_WEBHOOK_SECRET:-}
+    secrets:
+      - n8n_encryption_key
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    volumes:
+      - n8ndata:/home/node/.n8n
+      - ./integrations/n8n/workflows:/workflows:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
 volumes:
   pgdata:
+  n8ndata:
+
+secrets:
+  n8n_encryption_key:
+    environment: N8N_ENCRYPTION_KEY
