@@ -20,10 +20,13 @@ services:
     environment:
       SENTINEL_ENV: dev
       SENTINEL_DATABASE_URL: postgresql+asyncpg://sentinel:sentinel@db:5432/sentinel
-      SENTINEL_OLLAMA_URL: ${SENTINEL_OLLAMA_URL:-http://host.docker.internal:11434}
+      # Not SENTINEL_OLLAMA_URL: in .env that names localhost, which is the container itself here.
+      SENTINEL_OLLAMA_URL: ${COMPOSE_OLLAMA_URL:-http://host.docker.internal:11434}
       SENTINEL_WEBHOOK_SECRET: ${SENTINEL_WEBHOOK_SECRET:-}
       SENTINEL_API_TOKENS: ${SENTINEL_API_TOKENS:-[]}
       SENTINEL_ANONYMOUS_ROLE: ${SENTINEL_ANONYMOUS_ROLE:-}
+      # n8n's MCP client reaches the API as http://api:8000 (docs/integrations/n8n.md).
+      SENTINEL_MCP_ALLOWED_HOSTS: '${SENTINEL_MCP_ALLOWED_HOSTS:-["127.0.0.1","127.0.0.1:*","localhost","localhost:*","[::1]:*","api:*"]}'
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -43,7 +46,8 @@ services:
     environment:
       SENTINEL_ENV: dev
       SENTINEL_DATABASE_URL: postgresql+asyncpg://sentinel:sentinel@db:5432/sentinel
-      SENTINEL_OLLAMA_URL: ${SENTINEL_OLLAMA_URL:-http://host.docker.internal:11434}
+      # Not SENTINEL_OLLAMA_URL: in .env that names localhost, which is the container itself here.
+      SENTINEL_OLLAMA_URL: ${COMPOSE_OLLAMA_URL:-http://host.docker.internal:11434}
       SENTINEL_WATCH_DIR: /inbox
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -74,7 +78,15 @@ services:
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
       NODE_FUNCTION_ALLOW_BUILTIN: crypto
       SENTINEL_URL: ${N8N_SENTINEL_URL:-http://api:8000}
+      SENTINEL_PUBLIC_URL: ${N8N_SENTINEL_PUBLIC_URL:-http://localhost:8000}
       SENTINEL_WEBHOOK_SECRET: ${SENTINEL_WEBHOOK_SECRET:-}
+      NOTIFY_CHANNEL: ${N8N_NOTIFY_CHANNEL:-discord}
+      NOTIFY_WEBHOOK_URL: ${N8N_NOTIFY_WEBHOOK_URL:-}
+      APPROVAL_TIMEOUT_MINUTES: ${N8N_APPROVAL_TIMEOUT_MINUTES:-60}
+      DIGEST_EMAIL_TO: ${N8N_DIGEST_EMAIL_TO:-}
+      DIGEST_EMAIL_FROM: ${N8N_DIGEST_EMAIL_FROM:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     secrets:
       - n8n_encryption_key
     ports:
