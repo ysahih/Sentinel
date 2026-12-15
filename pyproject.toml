@@ -63,7 +63,7 @@ ignore = ["S101"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["app", "packs"]
+files = ["app", "packs", "integrations"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 
@@ -79,7 +79,7 @@ testpaths = ["tests"]
 markers = ["integration: needs Docker (testcontainers Postgres)"]
 
 [tool.coverage.run]
-source = ["app", "packs"]
+source = ["app", "packs", "integrations"]
 concurrency = ["greenlet", "thread"]
 omit = ["app/db/migrations/*"]
 patch = ["subprocess"]
