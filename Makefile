@@ -65,6 +65,9 @@ e2e:
 
 # n8n automation profile (docs/integrations/n8n.md)
 COMPOSE_N8N = docker compose --profile automation
+# Published after import, so their test-mode webhooks answer. The live triggers (IMAP, Google
+# Sheets) stay inactive until their credentials are filled in.
+N8N_PUBLISHED = sentinelW1Inbox sentinelW2Agent sentinelW3Digest sentinelW4Mcp
 
 n8n-up:
 	uv run python -m integrations.n8n env
@@ -81,6 +84,7 @@ n8n-import:
 	  'umask 077; cat > /tmp/credentials.json; n8n import:credentials --input=/tmp/credentials.json; s=$$?; rm -f /tmp/credentials.json; exit $$s'
 	$(COMPOSE_N8N) exec -T n8n sh -c \
 	  'if ls /workflows/*.json >/dev/null 2>&1; then n8n import:workflow --separate --input=/workflows; else echo "no workflows to import"; fi'
+	$(COMPOSE_N8N) exec -T n8n sh -c 'for id in $(N8N_PUBLISHED); do n8n publish:workflow --id=$$id || exit 1; done'
 
 n8n-export:
 	$(COMPOSE_N8N) exec -T n8n sh -c \
