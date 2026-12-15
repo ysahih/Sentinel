@@ -1,0 +1,662 @@
+{
+  "id": "sentinelW3Digest",
+  "name": "W3 · Weekly digest",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## W3 · Weekly digest\nEvery Monday at 08:30 (Europe/Paris), for each pack: documents added in the last 7 days, open alerts by severity, and a grounded answer to the pack's digest question, with its citations.\n\n* **Live:** sent by email through the credential *Digest SMTP* when `DIGEST_EMAIL_TO` is set (a Gmail app password works), otherwise posted to Discord or Slack.\n* **Test mode:** `POST /webhook/sentinel/w3-test` with the *n8n webhook token* header. The digest (HTML and text) is the response.",
+        "width": 900,
+        "height": 240,
+        "color": 4
+      },
+      "id": "38b1aee9-b634-5094-8511-8c6c1828f543",
+      "name": "Note: overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "be332019-2b61-559a-88eb-3abab0fc29ef",
+      "name": "Every Monday 08:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sentinel/w3-test",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "acff1c99-ac42-5156-a5d9-553d65b45dc8",
+      "name": "Test request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "0d421710-3d78-5a4f-bbc5-a7824e1c9eb2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "n8nWebhookToken",
+          "name": "n8n webhook token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Editable: the question asked to each pack. Packs not listed get DEFAULT_QUESTION.\nconst QUESTIONS = {\n  'it-ops': 'Which incidents do the postmortems describe, with their severity and root cause, and which root causes recur?',\n  'qhse': 'Which incidents and near misses do the incident reports describe, with their severity and causes, and which causes recur?',\n};\nconst DEFAULT_QUESTION = 'What are the main incidents, risks and open actions described in these documents?';\nconst DAYS = 7;\nconst now = new Date();\nreturn [{ json: {\n  mode: $('Test request').isExecuted ? 'test' : 'live',\n  since: new Date(now.getTime() - DAYS * 24 * 3600 * 1000).toISOString(),\n  generated_at: now.toISOString(),\n  days: DAYS,\n  questions: QUESTIONS,\n  default_question: DEFAULT_QUESTION,\n} }];\n"
+      },
+      "id": "9b399485-2057-5216-b56f-ad7a005c8c50",
+      "name": "Digest settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Collect, per pack\nOne item per pack from `GET /packs`; each branch then calls Sentinel once per pack with the **operator** token. A failed call is reported in the digest instead of stopping it.",
+        "width": 700,
+        "height": 150,
+        "color": 7
+      },
+      "id": "86f3bfd1-3846-5f80-a9f9-f14b7cc67e8d",
+      "name": "Note: collect",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SENTINEL_URL }}/packs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "2a1eaa6c-09ed-5c01-a0c3-28bfeb06886a",
+      "name": "List packs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "stopWorkflow",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sentinelOperator",
+          "name": "Sentinel operator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SENTINEL_URL }}/packs/{{ $json.name }}/chat",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ question: $('Digest settings').first().json.questions[$json.name] || $('Digest settings').first().json.default_question }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "f8d6877e-67ae-507f-83d4-74c58b92264d",
+      "name": "Ask Sentinel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        140
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sentinelOperator",
+          "name": "Sentinel operator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const pack = $('List packs').item.json.name;\nconst question = $('Digest settings').first().json.questions[pack] || $('Digest settings').first().json.default_question;\nreturn { json: { kind: 'answer', pack, question, ...$json } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "e94174ae-fec6-50a9-93cc-b644a34e1e8a",
+      "name": "Answer with pack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SENTINEL_URL }}/packs/{{ $json.name }}/alerts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "open"
+            },
+            {
+              "name": "limit",
+              "value": "500"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "1eb396b1-2ddf-5908-b283-74fc90ff2669",
+      "name": "Open alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sentinelOperator",
+          "name": "Sentinel operator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SENTINEL_URL }}/packs/{{ $json.name }}/documents",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "535b95db-9006-520f-b796-77fd32e680a5",
+      "name": "Documents",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        460
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sentinelOperator",
+          "name": "Sentinel operator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "a33526af-6edd-5ddd-95b3-cae44766d60d",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Build and send\n**Build digest** groups everything by pack and writes an HTML email and a plain-text version. Citations are the passages Sentinel quoted, with their document and page.",
+        "width": 1180,
+        "height": 150,
+        "color": 7
+      },
+      "id": "fb801cee-773e-5547-8e1c-9ad52824a4f6",
+      "name": "Note: build",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const settings = $('Digest settings').first().json;\nconst since = new Date(settings.since);\nconst packs = $('List packs').all().map((item) => item.json);\nconst items = $input.all().map((item) => item.json);\nconst esc = (value) => String(value ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];\n\nconst sections = packs.map((pack) => {\n  const answer = items.find((item) => item.kind === 'answer' && item.pack === pack.name) || {};\n  const alerts = items.filter((item) => item.pack === pack.name && item.rule_id !== undefined && item.id);\n  const documents = items.filter((item) => item.pack === pack.name && item.content_hash && new Date(item.created_at) >= since);\n  const bySeverity = {};\n  for (const alert of alerts) bySeverity[alert.severity] = (bySeverity[alert.severity] || 0) + 1;\n  const citations = (answer.citations || []).map((c) => ({\n    source: c.source_name, title: c.document_title, page: c.page, quote: c.quote,\n  }));\n  return {\n    pack: pack.name,\n    title: pack.title || pack.name,\n    new_documents: documents.map((d) => ({ source: d.source_name, type: d.document_type, added: d.created_at })),\n    open_alerts: alerts.length,\n    alerts_by_severity: bySeverity,\n    top_alerts: alerts.slice(0, 10).map((a) => ({ severity: a.severity, message: a.message })),\n    question: answer.question,\n    answer: answer.answer || (answer.error ? `Sentinel could not answer: ${answer.error.message || 'request failed'}` : ''),\n    grounded: Boolean(answer.grounded),\n    citations,\n  };\n});\n\nconst severityLine = (counts) => SEVERITIES.filter((s) => counts[s]).map((s) => `${counts[s]} ${s}`).join(', ') || 'none';\nconst html = [\n  `<h1>Sentinel weekly digest</h1><p>${esc(settings.since.slice(0, 10))} to ${esc(settings.generated_at.slice(0, 10))}</p>`,\n  ...sections.map((s) => [\n    `<h2>${esc(s.title)}</h2>`,\n    `<p><b>New documents (${s.new_documents.length}):</b> ${s.new_documents.map((d) => esc(d.source)).join(', ') || 'none'}</p>`,\n    `<p><b>Open alerts (${s.open_alerts}):</b> ${esc(severityLine(s.alerts_by_severity))}</p>`,\n    s.top_alerts.length ? `<ul>${s.top_alerts.map((a) => `<li>[${esc(a.severity)}] ${esc(a.message)}</li>`).join('')}</ul>` : '',\n    `<p><b>${esc(s.question)}</b></p><p>${esc(s.answer).replace(/\\n/g, '<br>')}</p>`,\n    s.citations.length ? `<ol>${s.citations.map((c) => `<li>${esc(c.source)}${c.page ? `, p. ${c.page}` : ''}: “${esc(c.quote)}”</li>`).join('')}</ol>` : '<p><i>No citation: the answer is not grounded in the documents.</i></p>',\n  ].join('\\n')),\n].join('\\n');\nconst text = [\n  `**Sentinel weekly digest** (${settings.since.slice(0, 10)} to ${settings.generated_at.slice(0, 10)})`,\n  ...sections.map((s) => [\n    `__${s.title}__: ${s.new_documents.length} new document(s); open alerts: ${severityLine(s.alerts_by_severity)}`,\n    s.answer.slice(0, 600),\n    s.citations.slice(0, 3).map((c) => `> ${c.source}${c.page ? ` p. ${c.page}` : ''}: “${String(c.quote).slice(0, 160)}”`).join('\\n'),\n  ].filter(Boolean).join('\\n')),\n].join('\\n\\n');\nreturn [{ json: {\n  mode: settings.mode,\n  since: settings.since,\n  generated_at: settings.generated_at,\n  packs: sections,\n  citation_count: sections.reduce((n, s) => n + s.citations.length, 0),\n  subject: `Sentinel weekly digest, ${settings.generated_at.slice(0, 10)}`,\n  html,\n  text,\n} }];\n"
+      },
+      "id": "a828fb72-a9bd-5d95-95cc-e302fb0ee013",
+      "name": "Build digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "931e3f65-f8bd-55d6-978c-412537cdee48",
+              "leftValue": "={{ $json.mode === 'test' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "ce9c86ef-b5c8-5cf4-a402-f4e0fffd07ef",
+      "name": "Test mode?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "ea45b400-e306-54d4-875d-4445baf26c44",
+      "name": "Respond with digest",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "541c7f52-cd40-5892-a636-09c6756623af",
+              "leftValue": "={{ !!$env.DIGEST_EMAIL_TO }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a34b0b90-e20a-5b2e-98db-23f8408975e1",
+      "name": "Email configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.DIGEST_EMAIL_FROM || $env.DIGEST_EMAIL_TO }}",
+        "toEmail": "={{ $env.DIGEST_EMAIL_TO }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "both",
+        "text": "={{ $json.text }}",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "dce9bbde-18a1-5523-8f6a-6a34f3dfcc42",
+      "name": "Send digest email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2160,
+        260
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "digestSmtp",
+          "name": "Digest SMTP"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7357bb45-b7cb-5998-9b24-563ad979369d",
+              "leftValue": "={{ !!$env.NOTIFY_WEBHOOK_URL }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "03901140-b866-521f-abde-792b1e885e51",
+      "name": "Chat configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns this item's `text` into the body that the chosen chat expects.\n// NOTIFY_CHANNEL is \"discord\" (default) or \"slack\"; both take an incoming-webhook URL.\nconst text = String($json.text || '').slice(0, 1900);\nconst channel = String($env.NOTIFY_CHANNEL || 'discord').toLowerCase();\nreturn { json: { channel, payload: channel === 'slack' ? { text } : { content: text } } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "0335fa9d-7c12-5560-90c4-247de08ce97d",
+      "name": "Chat message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTIFY_WEBHOOK_URL }}",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "fbbbe494-ea28-5940-af5c-1682c537c445",
+      "name": "Post digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        460
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Every Monday 08:30": {
+      "main": [
+        [
+          {
+            "node": "Digest settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test request": {
+      "main": [
+        [
+          {
+            "node": "Digest settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest settings": {
+      "main": [
+        [
+          {
+            "node": "List packs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List packs": {
+      "main": [
+        [
+          {
+            "node": "Ask Sentinel",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Open alerts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Sentinel": {
+      "main": [
+        [
+          {
+            "node": "Answer with pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer with pack": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open alerts": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Documents": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Build digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build digest": {
+      "main": [
+        [
+          {
+            "node": "Test mode?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test mode?": {
+      "main": [
+        [
+          {
+            "node": "Respond with digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email configured?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email configured?": {
+      "main": [
+        [
+          {
+            "node": "Send digest email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat configured?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat configured?": {
+      "main": [
+        [
+          {
+            "node": "Chat message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat message": {
+      "main": [
+        [
+          {
+            "node": "Post digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "timezone": "Europe/Paris"
+  },
+  "active": false
+}
