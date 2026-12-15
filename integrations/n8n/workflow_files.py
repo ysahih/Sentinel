@@ -10,7 +10,7 @@ import io
 import json
 import re
 import tarfile
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -30,21 +30,34 @@ def load_stubs(path: Path) -> list[dict[str, Any]]:
     return stubs
 
 
-def render_credentials(stubs: list[dict[str, Any]], env: Mapping[str, str]) -> list[dict[str, Any]]:
-    """The stubs with their placeholders filled in.
+def render_credentials(
+    stubs: list[dict[str, Any]], env: Mapping[str, str], existing: Collection[str] = ()
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """The stubs to import, with their placeholders filled in, and the names left as they are.
 
-    A stub with any unset variable is left out, so a re-import never blanks a credential that
-    someone completed in the n8n editor.
+    A complete stub is always imported. One with an unset variable is imported with that value
+    empty only when n8n does not have it yet, so workflows that use it can be published; when
+    n8n has it, it is left alone, so a re-import never blanks values entered in the editor.
     """
-    rendered = []
+    rendered, untouched = [], []
     for stub in stubs:
         text = json.dumps(stub["data"])
         values = {name: env.get(name) or default for name, default in PLACEHOLDER.findall(text)}
-        if not all(values.values()):
+        if not all(values.values()) and stub["id"] in existing:
+            untouched.append(stub["name"])
             continue
         data = PLACEHOLDER.sub(partial(_fill, values), text)
         rendered.append({**stub, "data": json.loads(data)})
-    return rendered
+    return rendered, untouched
+
+
+def credential_ids(export: str) -> set[str]:
+    """Ids in the output of ``n8n export:credentials --all``, which may be a message instead."""
+    try:
+        items = json.loads(export)
+    except json.JSONDecodeError:
+        return set()
+    return {str(item["id"]) for item in items if isinstance(item, dict) and "id" in item}
 
 
 def _fill(values: Mapping[str, str], match: re.Match[str]) -> str:

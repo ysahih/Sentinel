@@ -74,8 +74,10 @@ n8n-down:
 	$(COMPOSE_N8N) down
 
 # Credential values go from .env to the container through a pipe, never to a file on the host.
+# n8n's own (encrypted) export tells which credentials exist already.
 n8n-import:
-	uv run python -m integrations.n8n credentials | $(COMPOSE_N8N) exec -T n8n sh -c \
+	$(COMPOSE_N8N) exec -T n8n n8n export:credentials --all 2>/dev/null \
+	  | uv run python -m integrations.n8n credentials | $(COMPOSE_N8N) exec -T n8n sh -c \
 	  'umask 077; cat > /tmp/credentials.json; n8n import:credentials --input=/tmp/credentials.json; s=$$?; rm -f /tmp/credentials.json; exit $$s'
 	$(COMPOSE_N8N) exec -T n8n sh -c \
 	  'if ls /workflows/*.json >/dev/null 2>&1; then n8n import:workflow --separate --input=/workflows; else echo "no workflows to import"; fi'
