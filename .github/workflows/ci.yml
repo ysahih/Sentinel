@@ -99,3 +99,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose build api
+
+  n8n-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run python -m integrations.n8n env
+      - name: Restore the Postgres and n8n images
+        id: images
+        uses: actions/cache@v4
+        with:
+          path: ~/n8n-e2e-images.tar
+          key: n8n-e2e-images-${{ hashFiles('docker-compose.yml') }}
+      - if: steps.images.outputs.cache-hit == 'true'
+        run: docker load -i ~/n8n-e2e-images.tar
+      - if: steps.images.outputs.cache-hit != 'true'
+        name: Pull and save the images
+        run: |
+          images=$(docker compose --profile automation config --images | grep /)
+          for image in $images; do docker pull -q "$image"; done
+          docker save -o ~/n8n-e2e-images.tar $images
+      - run: make n8n-e2e
