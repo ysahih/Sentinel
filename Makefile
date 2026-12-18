@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test test-unit cov audit up down migrate corpus seed worker eval eval-report web web-dev e2e n8n-up n8n-down n8n-import n8n-export
+.PHONY: install lint format typecheck test test-unit cov audit up down migrate corpus seed worker eval eval-report web web-dev e2e n8n-up n8n-down n8n-import n8n-export n8n-e2e
 
 install:
 	uv sync
@@ -91,3 +91,7 @@ n8n-export:
 	  'rm -rf /tmp/export && n8n export:workflow --all --separate --output=/tmp/export >/dev/null && tar -C /tmp/export -cf - . && rm -rf /tmp/export' \
 	  | uv run python -m integrations.n8n export
 	uv run python -m integrations.n8n check
+
+# The workflows' test modes in a throwaway n8n, against Sentinel with a scripted model.
+n8n-e2e:
+	integrations/n8n/e2e.sh
