@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## W3 · Weekly digest\nEvery Monday at 08:30 (Europe/Paris), for each pack: documents added in the last 7 days, open alerts by severity, and a grounded answer to the pack's digest question, with its citations.\n\n* **Live:** sent by email through the credential *Digest SMTP* when `DIGEST_EMAIL_TO` is set (a Gmail app password works), otherwise posted to Discord or Slack.\n* **Test mode:** `POST /webhook/sentinel/w3-test` with the *n8n webhook token* header. The digest (HTML and text) is the response.",
+        "content": "## W3 · Weekly digest\nEvery Monday at 08:30 (Europe/Paris), for each pack: documents added in the last 7 days, open alerts by severity, and a grounded answer to the pack's digest question, with its citations.\n\n* **Live:** sent by email through the credential *Digest SMTP* when `DIGEST_EMAIL_TO` is set (a Gmail app password works), otherwise posted to Discord or Slack.\n* **Test mode:** `POST /webhook/sentinel/w3-test` with the *n8n webhook token* header. The digest (HTML and text) is the response; it is also posted to `NOTIFY_WEBHOOK_URL` if set (never emailed in test mode).",
         "width": 900,
         "height": 240,
         "color": 4
@@ -645,6 +645,17 @@
         [
           {
             "node": "Post digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond with digest": {
+      "main": [
+        [
+          {
+            "node": "Chat configured?",
             "type": "main",
             "index": 0
           }

@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## W2 · Incident to agent, with approval in chat\nStarts a Sentinel agent run for **one incident row**. When the agent proposes a write action, a person approves or rejects it from a link; the decision is relayed to Sentinel with the **approver** token, and the outcome is written back.\n\n* **Live:** *W2 · Incident sheet trigger (Google)* calls this workflow for each new row. The approval request goes to Discord or Slack; the outcome goes to the sheet and the chat.\n* **Test mode:** `POST /webhook/sentinel/w2-test` (header from *n8n webhook token*) with `{incident_id, pack}`. The response carries the approval links; opening a link answers with the outcome, or with the next approval request.\n* Without a decision within `APPROVAL_TIMEOUT_MINUTES` (default 60) the action is rejected.",
+        "content": "## W2 · Incident to agent, with approval in chat\nStarts a Sentinel agent run for **one incident row**. When the agent proposes a write action, a person approves or rejects it from a link; the decision is relayed to Sentinel with the **approver** token, and the outcome is written back.\n\n* **Live:** *W2 · Incident sheet trigger (Google)* calls this workflow for each new row. The approval request goes to Discord or Slack; the outcome goes to the sheet and the chat.\n* **Test mode:** `POST /webhook/sentinel/w2-test` (header from *n8n webhook token*) with `{incident_id, pack}`. The response carries the approval links; opening a link answers with the outcome, or with the next approval request. If `NOTIFY_WEBHOOK_URL` is set, the request and the outcome are also posted there.\n* Without a decision within `APPROVAL_TIMEOUT_MINUTES` (default 60) the action is rejected.",
         "width": 980,
         "height": 300,
         "color": 4
@@ -394,7 +394,7 @@
           "conditions": [
             {
               "id": "df8ed85a-2a48-50ba-8faa-fcb887806756",
-              "leftValue": "={{ $('Incident row').first().json.mode === 'live' && !!$env.NOTIFY_WEBHOOK_URL }}",
+              "leftValue": "={{ !!$env.NOTIFY_WEBHOOK_URL }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -528,7 +528,7 @@
     },
     {
       "parameters": {
-        "content": "### Outcome\n**Outcome** summarises the run: status, answer, write actions and how they ended, evidence and a link to the run in Sentinel's UI. It answers the pending request (test mode, or the approval link that was opened); in live mode it also sends the outcome to *W2 · Incident sheet (Google)* (when `INCIDENT_SHEET_ID` is set), which updates the incident's row, and posts to the chat.",
+        "content": "### Outcome\n**Outcome** summarises the run: status, answer, write actions and how they ended, evidence and a link to the run in Sentinel's UI. It answers the pending request (test mode, or the approval link that was opened); in live mode it also sends the outcome to *W2 · Incident sheet (Google)* (when `INCIDENT_SHEET_ID` is set), which updates the incident's row. Both modes post it to the chat when `NOTIFY_WEBHOOK_URL` is set.",
         "width": 1180,
         "height": 150,
         "color": 7
@@ -1177,6 +1177,13 @@
         [
           {
             "node": "Sheet configured?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat configured?",
             "type": "main",
             "index": 0
           }
