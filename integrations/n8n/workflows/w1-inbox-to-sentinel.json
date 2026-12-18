@@ -4,7 +4,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## W1 · Inbox to Sentinel\nTakes **one attachment**, sends it to the right Sentinel pack through the signed webhook, waits for indexing and extraction, and reports the alerts the document raised.\n\n* **Live:** the workflow *W1 · Inbox trigger (IMAP)* calls this one once per attachment. The report goes to Discord or Slack (`NOTIFY_CHANNEL`, `NOTIFY_WEBHOOK_URL`).\n* **Test mode:** `POST /webhook/sentinel/w1-test` with the header of the credential *n8n webhook token* and `{message_id, from, subject, filename, content_base64}`. The report is the HTTP response; nothing leaves the machine.",
+        "content": "## W1 · Inbox to Sentinel\nTakes **one attachment**, sends it to the right Sentinel pack through the signed webhook, waits for indexing and extraction, and reports the alerts the document raised.\n\n* **Live:** the workflow *W1 · Inbox trigger (IMAP)* calls this one once per attachment. The report goes to Discord or Slack (`NOTIFY_CHANNEL`, `NOTIFY_WEBHOOK_URL`).\n* **Test mode:** `POST /webhook/sentinel/w1-test` with the header of the credential *n8n webhook token* and `{message_id, from, subject, filename, content_base64}`. The report is the HTTP response, and is also posted to `NOTIFY_WEBHOOK_URL` if set: leave it empty and nothing leaves the machine.",
         "width": 900,
         "height": 260,
         "color": 4
@@ -485,7 +485,7 @@
     },
     {
       "parameters": {
-        "content": "### Report\n**Report** writes one summary per attachment. Test mode answers the HTTP request with it; live mode posts it to the chat webhook if `NOTIFY_WEBHOOK_URL` is set.",
+        "content": "### Report\n**Report** writes one summary per attachment. Test mode answers the HTTP request with it; both modes post it to the chat webhook if `NOTIFY_WEBHOOK_URL` is set.",
         "width": 700,
         "height": 140,
         "color": 7
@@ -931,6 +931,17 @@
         [
           {
             "node": "Post to chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond with report": {
+      "main": [
+        [
+          {
+            "node": "Chat configured?",
             "type": "main",
             "index": 0
           }
