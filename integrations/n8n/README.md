@@ -13,7 +13,7 @@ The editor is at http://localhost:5678, bound to localhost only.
 
 ## Workflows
 
-Each workflow has sticky notes on its canvas explaining each section, an error path that reports failures instead of dropping them, and a test mode that needs no external account: a webhook protected by the *n8n webhook token* header (`X-Test-Token`), answering with what the live version would send.
+Each workflow has sticky notes on its canvas explaining each section, an error path that reports failures instead of dropping them, and a test mode that needs no external account: a webhook protected by the *n8n webhook token* header (`X-Test-Token`), answering with what the live version would send. When `N8N_NOTIFY_WEBHOOK_URL` is set, test runs also post to that chat; leave it empty and nothing leaves the machine.
 
 | File | Workflow | Live trigger and output | Test mode |
 |---|---|---|---|
@@ -46,3 +46,5 @@ W1 does not need a token to submit documents: its requests are signed with `SENT
 ## Exporting
 
 `make n8n-export` keeps each workflow's id, name, nodes, connections and settings, and drops instance state (timestamps, version ids, sharing, pinned test data, polling state). Every credential a workflow uses must have a stub in `credentials.json`; otherwise the export stops and names it. Files are named after the workflow.
+
+`python -m integrations.n8n check` (run by CI and after every `make n8n-export`) fails on anything that looks like a secret, an email address or a URL outside the local hosts, on credentials that are not in `credentials.json`, on HTTP nodes calling Sentinel without `$env.SENTINEL_URL`, retries, a timeout or error handling, and on workflows without a test mode.
