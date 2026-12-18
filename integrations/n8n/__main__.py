@@ -1,4 +1,4 @@
-"""``python -m integrations.n8n env|credentials|export``, used by the Makefile's n8n targets."""
+"""``python -m integrations.n8n env|credentials|export|check``, for the Makefile n8n targets."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import os
 import sys
 from pathlib import Path
 
+from integrations.n8n.checks import check_directory
 from integrations.n8n.envfile import prepare, read_env
 from integrations.n8n.workflow_files import (
     credential_ids,
@@ -27,6 +28,7 @@ def main(argv: list[str] | None = None) -> int:
         help="read n8n's credential export on stdin; print the stubs to import, filled from env",
     )
     sub.add_parser("export", help="read an n8n export tar on stdin into workflows/")
+    sub.add_parser("check", help="look for leaked secrets and broken rules in the n8n files")
     args = parser.parse_args(argv)
     env_path = ROOT / ".env"
     if args.command == "env":
@@ -41,6 +43,13 @@ def main(argv: list[str] | None = None) -> int:
         for name in untouched:
             print(f"kept {name!r} as it is in n8n: its variables are not set", file=sys.stderr)
         json.dump(rendered, sys.stdout)
+    elif args.command == "check":
+        problems = check_directory(HERE)
+        for problem in problems:
+            print(problem, file=sys.stderr)
+        if problems:
+            return 1
+        print("n8n files: no problem found", file=sys.stderr)
     else:
         archive = sys.stdin.buffer.read()
         if not archive:

@@ -90,3 +90,4 @@ n8n-export:
 	$(COMPOSE_N8N) exec -T n8n sh -c \
 	  'rm -rf /tmp/export && n8n export:workflow --all --separate --output=/tmp/export >/dev/null && tar -C /tmp/export -cf - . && rm -rf /tmp/export' \
 	  | uv run python -m integrations.n8n export
+	uv run python -m integrations.n8n check
