@@ -103,6 +103,52 @@ async def test_invalid_json_is_retried() -> None:
     assert "Invalid JSON" in chat.calls[1][-1].content
 
 
+async def test_quote_over_the_limit_is_shortened_not_fatal() -> None:
+    text = "Step one is to acknowledge the alert. " * 30
+    chat = ScriptedChat([_reply(citations=[{"source": "S1", "quote": text.strip()}])])
+    result = await GroundedAnswerer(chat, pack_prompt="P").answer("q?", [_hit(text)])
+    assert result.found
+    assert result.grounded
+    (citation,) = result.citations
+    assert len(citation.quote) <= 600
+    assert text.startswith(citation.quote)
+    assert len(chat.calls) == 1
+
+
+async def test_bracketed_and_grouped_source_ids_are_understood() -> None:
+    quote = "error budget is 21.6 minutes"
+    reply = _reply(
+        citations=[{"source": "[S1]", "quote": quote}, {"source": "S2, S1", "quote": quote}]
+    )
+    result = await GroundedAnswerer(ScriptedChat([reply]), pack_prompt="P").answer("q?", HITS)
+    assert [c.source_id for c in result.citations] == ["S1", "S1"]
+    assert [(d.source_id, d.reason) for d in result.dropped_citations] == [
+        ("S2", "quote_not_in_source")
+    ]
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [{"source": "Policy", "quote": "x" * 20}, {"source": "S1", "quote": ""}, {"source": "S1"}, 7],
+)
+async def test_one_malformed_citation_does_not_lose_the_answer(broken: Any) -> None:
+    good = {"source": "S1", "quote": "error budget is 21.6 minutes"}
+    chat = ScriptedChat([_reply(citations=[broken, good])])
+    result = await GroundedAnswerer(chat, pack_prompt="P").answer("q?", HITS)
+    assert result.found
+    assert result.grounded
+    assert len(result.citations) == 1
+    assert len(chat.calls) == 1
+
+
+async def test_only_malformed_citations_leave_the_answer_ungrounded() -> None:
+    chat = ScriptedChat([_reply(citations=[{"source": "Policy", "quote": "error budget"}])])
+    result = await GroundedAnswerer(chat, pack_prompt="P").answer("q?", HITS)
+    assert result.found
+    assert not result.grounded
+    assert result.confidence == "low"
+
+
 async def test_unparseable_after_retries_is_not_found() -> None:
     result = await GroundedAnswerer(ScriptedChat(["x", "y"]), pack_prompt="P").answer("q?", HITS)
     assert not result.found

@@ -2,13 +2,14 @@
 
 import json
 import logging
+import re
 import time
 import uuid
 from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from app.core.errors import ProviderUnavailableError
 from app.ingestion.text import detect_language
@@ -49,9 +50,13 @@ Rules:
 """
 
 
+MAX_QUOTE_CHARS = 600
+_SOURCE_ID = re.compile(r"\bS\d+\b")
+
+
 class _LLMCitation(BaseModel):
     source: str = Field(pattern=r"^S\d+$", description="Source id, e.g. S1")
-    quote: str = Field(min_length=1, max_length=600)
+    quote: str = Field(min_length=1, max_length=MAX_QUOTE_CHARS)
 
 
 class _LLMAnswer(BaseModel):
@@ -59,6 +64,30 @@ class _LLMAnswer(BaseModel):
     found: bool
     confidence: Literal["high", "medium", "low"]
     citations: list[_LLMCitation]
+
+    @field_validator("citations", mode="before")
+    @classmethod
+    def _keep_usable(cls, value: Any) -> Any:
+        """One badly formed citation must not cost the whole answer.
+
+        Quotes are still checked against their source afterwards, so nothing gets through
+        here that is not verified there.
+        """
+        return _usable_citations(value) if isinstance(value, list) else value
+
+
+def _usable_citations(items: list[Any]) -> list[dict[str, str]]:
+    usable = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        source, quote = item.get("source"), item.get("quote")
+        if not isinstance(source, str) or not isinstance(quote, str) or not quote.strip():
+            continue
+        if len(quote) > MAX_QUOTE_CHARS:
+            quote = quote[:MAX_QUOTE_CHARS].rsplit(maxsplit=1)[0]
+        usable += [{"source": found, "quote": quote} for found in _SOURCE_ID.findall(source)]
+    return usable
 
 
 class Citation(BaseModel):
