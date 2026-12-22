@@ -43,3 +43,8 @@ def test_hosted_postgres_url_is_adapted_for_asyncpg_and_psycopg() -> None:
     )
     local = "postgresql+asyncpg://u:p@localhost:5433/db"
     assert Settings(_env_file=None, database_url=local).database_url == local
+
+
+def test_empty_retention_keeps_everything() -> None:
+    settings = Settings(_env_file=None, retention_runs_days="", retention_jobs_days="30")  # type: ignore[arg-type]
+    assert (settings.retention_runs_days, settings.retention_jobs_days) == (None, 30)
