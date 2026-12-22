@@ -24,6 +24,34 @@ Each workflow has sticky notes on its canvas explaining each section, an error p
 | `w3-weekly-digest.json` | W3 · Weekly digest | Monday 08:30 Europe/Paris; email over SMTP, else chat | `POST /webhook/sentinel/w3-test` |
 | `w4-chat-agent-using-sentinel-over-mcp.json` | W4 · Chat agent using Sentinel over MCP | chat panel in the editor; tools from Sentinel's `/mcp` | `POST /webhook/sentinel/w4-test` |
 
+### Canvases
+
+**W1 · Inbox to Sentinel**: route, sign and submit one attachment, wait for processing, report the alerts.
+
+![W1 canvas](screenshots/w1-inbox-to-sentinel.png)
+
+**W1 · Inbox trigger (IMAP)**: one W1 run per attachment.
+
+![W1 IMAP trigger canvas](screenshots/w1-inbox-trigger-imap.png)
+
+**W2 · Incident to agent with approval**: start the run, poll it, ask for approval in chat, relay the decision, report the outcome.
+
+![W2 canvas](screenshots/w2-incident-to-agent-with-approval.png)
+
+**W2 · Incident sheet (Google)**: new rows start W2; W2's outcome updates the row.
+
+![W2 sheet canvas](screenshots/w2-incident-sheet-google.png)
+
+**W3 · Weekly digest**: per pack, a grounded answer, open alerts and new documents, merged into one digest.
+
+![W3 canvas](screenshots/w3-weekly-digest.png)
+
+**W4 · Chat agent using Sentinel over MCP**: n8n's AI Agent with a local Ollama model and Sentinel's MCP tools.
+
+![W4 canvas](screenshots/w4-chat-agent-using-sentinel-over-mcp.png)
+
+The GIF in [docs/media](../../docs/media/n8n-w2-approval.gif) shows W2 in test mode: the execution waits for a decision, the approval request arrives in the chat, Approve is clicked, and Sentinel records the decision from `n8n-approver`. It was recorded against the `make n8n-e2e` stack (Sentinel with the scripted model), with a local page standing in for the chat channel.
+
 `make n8n-import` publishes the four workflows with a test mode. The IMAP and Google Sheets workflows stay inactive until their credentials are filled in.
 
 HTTP nodes retry up to 3 times at a fixed interval (n8n's built-in retry has no exponential backoff) and have a timeout.
