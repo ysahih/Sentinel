@@ -5,8 +5,8 @@
     {
       "parameters": {
         "content": "## W3 · Weekly digest\nEvery Monday at 08:30 (Europe/Paris), for each pack: documents added in the last 7 days, open alerts by severity, and a grounded answer to the pack's digest question, with its citations.\n\n* **Live:** sent by email through the credential *Digest SMTP* when `DIGEST_EMAIL_TO` is set (a Gmail app password works), otherwise posted to Discord or Slack.\n* **Test mode:** `POST /webhook/sentinel/w3-test` with the *n8n webhook token* header. The digest (HTML and text) is the response; it is also posted to `NOTIFY_WEBHOOK_URL` if set (never emailed in test mode).",
-        "width": 900,
-        "height": 240,
+        "width": 480,
+        "height": 280,
         "color": 4
       },
       "id": "38b1aee9-b634-5094-8511-8c6c1828f543",
@@ -15,7 +15,7 @@
       "typeVersion": 1,
       "position": [
         -80,
-        -60
+        -120
       ]
     },
     {
@@ -79,7 +79,7 @@
       "parameters": {
         "content": "### Collect, per pack\nOne item per pack from `GET /packs`; each branch then calls Sentinel once per pack with the **operator** token. A failed call is reported in the digest instead of stopping it.",
         "width": 700,
-        "height": 150,
+        "height": 120,
         "color": 7
       },
       "id": "86f3bfd1-3846-5f80-a9f9-f14b7cc67e8d",
@@ -88,7 +88,7 @@
       "typeVersion": 1,
       "position": [
         440,
-        60
+        -20
       ]
     },
     {
@@ -257,7 +257,7 @@
       "parameters": {
         "content": "### Build and send\n**Build digest** groups everything by pack and writes an HTML email and a plain-text version. Citations are the passages Sentinel quoted, with their document and page.",
         "width": 1180,
-        "height": 150,
+        "height": 100,
         "color": 7
       },
       "id": "fb801cee-773e-5547-8e1c-9ad52824a4f6",
@@ -266,7 +266,7 @@
       "typeVersion": 1,
       "position": [
         1400,
-        60
+        0
       ]
     },
     {

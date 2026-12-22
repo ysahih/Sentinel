@@ -6,7 +6,7 @@
       "parameters": {
         "content": "## W1 · Inbox trigger (IMAP)\nLive trigger of **W1 · Inbox to Sentinel**. Reads unread mail with the credential *Inbox (IMAP)* (a Gmail app password works, see docs/integrations/n8n.md), keeps PDF, DOCX and Markdown attachments and hands each one to W1.\n\nActivate it once the credential is filled in. It is inactive after import.",
         "width": 760,
-        "height": 220,
+        "height": 140,
         "color": 4
       },
       "id": "6bec2da2-1996-5140-ae89-d6cae7dce297",
@@ -15,7 +15,7 @@
       "typeVersion": 1,
       "position": [
         -80,
-        -40
+        40
       ]
     },
     {

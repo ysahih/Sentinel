@@ -6,7 +6,7 @@
       "parameters": {
         "content": "## W4 · n8n AI agent using Sentinel over MCP\nn8n's **AI Agent** answers questions with the tools Sentinel exposes on its MCP endpoint (`SENTINEL_URL/mcp`, operator token). The chat model is local: Ollama through the credential *Ollama* (`N8N_OLLAMA_URL`, default the host's Ollama), model `qwen2.5:7b-instruct`. Any other chat model node can replace it, for example Google Gemini on the free tier.\n\n* **Chat:** open this workflow in the editor and use the chat panel (the Chat Trigger is not public).\n* **Test mode:** `POST /webhook/sentinel/w4-test` with the *n8n webhook token* header and `{\"question\": \"...\"}`.\n\nSentinel refuses MCP requests whose `Host` is not in `SENTINEL_MCP_ALLOWED_HOSTS`; the compose file adds `api:*` for n8n.",
         "width": 980,
-        "height": 300,
+        "height": 220,
         "color": 4
       },
       "id": "c6703d93-5bab-5211-8c36-aff16b9dd638",
@@ -15,7 +15,7 @@
       "typeVersion": 1,
       "position": [
         -80,
-        -80
+        -60
       ]
     },
     {

@@ -6,7 +6,7 @@
       "parameters": {
         "content": "## W2 · Incident sheet (Google)\nThe Google Sheets side of **W2 · Incident to agent with approval**, kept apart so W2 itself needs no Google account.\n\n* **New incident row** watches the tab `INCIDENT_SHEET_NAME` (default *Incidents*) of the spreadsheet `INCIDENT_SHEET_ID` and starts W2 once per new row, without waiting.\n* **Outcome from W2** receives W2's outcome in live mode (an internal webhook with the *n8n webhook token* header) and updates the row whose `incident_id` matches.\n\nColumns: `incident_id`, `pack` (it-ops or qhse), optional `task`; W2 fills `status`, `decision`, `summary`, `citations` and `run_url`. Needs the Google OAuth credentials (docs/integrations/n8n.md). Inactive after import.",
         "width": 820,
-        "height": 280,
+        "height": 240,
         "color": 4
       },
       "id": "4ece9e81-891b-5007-b44f-ff225f6ece2a",
@@ -15,7 +15,7 @@
       "typeVersion": 1,
       "position": [
         -80,
-        -60
+        -20
       ]
     },
     {
