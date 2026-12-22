@@ -10,6 +10,7 @@ Everything specific to a domain lives in a **pack**: a folder that declares docu
 - **Agent with approval.** A LangGraph agent plans, calls the pack's tools and verifies its answer. Write tools pause the run until an approver accepts or rejects the exact arguments. Runs survive restarts.
 - **Automatic processing.** Uploads, a watched folder or signed webhooks feed a Postgres job queue. Each document is indexed, its fields are extracted, and the pack's alert rules are checked.
 - **MCP server.** Pack tools, grounded answers and agent runs are available to MCP clients over stdio and HTTP.
+- **Automations with n8n.** Self-hosted n8n workflows send mail attachments to Sentinel, start agent runs from a spreadsheet with approval from a chat link, email a weekly digest, and give n8n's AI agent Sentinel's MCP tools.
 - **Measured.** Every pack ships 40 golden items. The scores below come from committed result files, for a local model and a free hosted one.
 - **Free to run.** Local models through Ollama, or the Gemini free tier; Postgres; no paid service.
 
@@ -32,7 +33,7 @@ flowchart LR
     A & G --> API[REST API, web UI, MCP]
 ```
 
-Documentation: [writing a pack](docs/writing-a-pack.md), [security](docs/security.md), [deployment](docs/deploy.md), [evaluation results](docs/evals.md) and [method](docs/evals-method.md), and the architecture decisions in [docs/adr](docs/adr/).
+Documentation: [writing a pack](docs/writing-a-pack.md), [n8n automations](docs/integrations/n8n.md), [security](docs/security.md), [deployment](docs/deploy.md), [evaluation results](docs/evals.md) and [method](docs/evals-method.md), and the architecture decisions in [docs/adr](docs/adr/).
 
 ## Local development
 
@@ -128,6 +129,15 @@ Write tools are not exposed directly. They run only inside agent runs, and a hum
   ```
 
 - **Streamable HTTP**: `http://localhost:8000/mcp`, served by the API. It runs stateless with JSON responses and DNS-rebinding protection; allowed hosts are set with `SENTINEL_MCP_ALLOWED_HOSTS`.
+
+## Automation (n8n)
+
+`make n8n-up && make n8n-import` starts a pinned, self-hosted n8n next to Sentinel, bound to localhost, and loads four workflows: inbox to Sentinel (W1), incident to agent with approval in chat (W2), a weekly digest (W3), and an n8n AI agent using Sentinel over MCP (W4).
+Each has a test mode that needs no external account; live triggers use free services (IMAP, Google Sheets, Discord or Slack webhooks, SMTP).
+n8n uses an operator token for its own calls and an approver token only to relay a person's decision; nothing secret is stored in the workflow files, and CI checks that.
+Setup, credentials, security notes and troubleshooting: [docs/integrations/n8n.md](docs/integrations/n8n.md) ([ADR 0006](docs/adr/0006-n8n-integration.md)).
+
+![W2: an approval from a chat link, relayed to Sentinel by n8n](docs/media/n8n-w2-approval.gif)
 
 ## Security
 
