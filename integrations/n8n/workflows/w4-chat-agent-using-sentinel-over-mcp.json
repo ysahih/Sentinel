@@ -1,0 +1,302 @@
+{
+  "id": "sentinelW4Mcp",
+  "name": "W4 · Chat agent using Sentinel over MCP",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## W4 · n8n AI agent using Sentinel over MCP\nn8n's **AI Agent** answers questions with the tools Sentinel exposes on its MCP endpoint (`SENTINEL_URL/mcp`, operator token). The chat model is local: Ollama through the credential *Ollama* (`N8N_OLLAMA_URL`, default the host's Ollama), model `qwen2.5:7b-instruct`. Any other chat model node can replace it, for example Google Gemini on the free tier.\n\n* **Chat:** open this workflow in the editor and use the chat panel (the Chat Trigger is not public).\n* **Test mode:** `POST /webhook/sentinel/w4-test` with the *n8n webhook token* header and `{\"question\": \"...\"}`.\n\nSentinel refuses MCP requests whose `Host` is not in `SENTINEL_MCP_ALLOWED_HOSTS`; the compose file adds `api:*` for n8n.",
+        "width": 980,
+        "height": 220,
+        "color": 4
+      },
+      "id": "c6703d93-5bab-5211-8c36-aff16b9dd638",
+      "name": "Note: overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "64761f09-8120-590c-882e-3a6d0e945f41",
+      "name": "Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "e608a644-7941-524f-8205-f0bb43f2aea8"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sentinel/w4-test",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "cdad183c-20c8-55c6-b1ec-8e2a372036b3",
+      "name": "Test request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "62753945-079b-58a6-88e9-e62daff5e1e8",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "n8nWebhookToken",
+          "name": "n8n webhook token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput || ($json.body && $json.body.question) || '' }}",
+        "options": {
+          "systemMessage": "You answer questions about the organisation's documents with the Sentinel tools only. Pick the pack that fits the question (it-ops for IT operations, qhse for health, safety and quality), call the tools, and base the answer on what they return. Name the documents or incident ids you rely on. If the tools return nothing relevant, say that the documents do not answer the question.",
+          "maxIterations": 8
+        }
+      },
+      "id": "3b140818-3119-5d60-a851-95e8ca3bdd0d",
+      "name": "Sentinel agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b-instruct",
+        "options": {
+          "temperature": 0.1,
+          "think": false
+        }
+      },
+      "id": "4322d968-ddf3-550a-aff7-ff442ca30765",
+      "name": "Ollama chat model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        160,
+        560
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "ollamaLocal",
+          "name": "Ollama"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId || 'test-' + $execution.id }}",
+        "contextWindowLength": 6
+      },
+      "id": "5257f254-2374-5efa-a8af-0e0e0bc6b2cd",
+      "name": "Conversation memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        340,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "={{ $env.SENTINEL_URL }}/mcp",
+        "serverTransport": "httpStreamable",
+        "authentication": "headerAuth",
+        "include": "all",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "69a94b0e-0762-5ba1-8af6-0984c7dba0ab",
+      "name": "Sentinel MCP tools",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        560
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sentinelOperator",
+          "name": "Sentinel operator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ca6497f0-c146-56a1-953f-7a7ad53a7853",
+              "leftValue": "={{ $('Test request').isExecuted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "1508b7ab-a1bd-5ffb-a368-fed2b79e6f01",
+      "name": "Test mode?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return { json: { question: $('Test request').first().json.body.question, answer: $json.output } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "03293033-b887-5282-887b-6c25cf1b4dc8",
+      "name": "Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "eb4fa5f4-3fb0-5fdc-9226-8a8ef6f01ea7",
+      "name": "Respond with answer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "Chat": {
+      "main": [
+        [
+          {
+            "node": "Sentinel agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test request": {
+      "main": [
+        [
+          {
+            "node": "Sentinel agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama chat model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sentinel agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Sentinel agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sentinel MCP tools": {
+      "ai_tool": [
+        [
+          {
+            "node": "Sentinel agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sentinel agent": {
+      "main": [
+        [
+          {
+            "node": "Test mode?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test mode?": {
+      "main": [
+        [
+          {
+            "node": "Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer": {
+      "main": [
+        [
+          {
+            "node": "Respond with answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "timezone": "Europe/Paris"
+  },
+  "active": false
+}

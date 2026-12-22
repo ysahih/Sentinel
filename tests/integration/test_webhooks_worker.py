@@ -240,6 +240,14 @@ async def test_alerts_api(client: AsyncClient, worker: Worker) -> None:
     assert [(a["id"], a["message"], a["severity"]) for a in listed] == [
         (alert_id, "Urgent note about roof leak", "high")
     ]
+    document_id = upload.json()["document"]["id"]
+    other = "00000000-0000-0000-0000-000000000000"
+    by_document = {"status": "open", "document_id": document_id}
+    assert [
+        a["id"] for a in (await client.get("/packs/dummy/alerts", params=by_document)).json()
+    ] == [alert_id]
+    by_other = {"document_id": other}
+    assert (await client.get("/packs/dummy/alerts", params=by_other)).json() == []
     patched = await client.patch(f"/alerts/{alert_id}", json={"status": "acknowledged"})
     assert patched.json()["status"] == "acknowledged"
     assert (await client.get("/packs/dummy/alerts", params={"status": "open"})).json() == []

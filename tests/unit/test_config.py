@@ -25,6 +25,12 @@ def test_webhook_secret_empty_disables_and_short_is_rejected() -> None:
         Settings(_env_file=None, webhook_secret="short")
 
 
+def test_empty_anonymous_role_means_unset() -> None:
+    settings = Settings(_env_file=None, anonymous_role="")
+    assert settings.anonymous_role is None
+    assert settings.effective_anonymous_role == "approver"
+
+
 def test_hosted_postgres_url_is_adapted_for_asyncpg_and_psycopg() -> None:
     from app.agent.checkpoint import psycopg_conninfo
 

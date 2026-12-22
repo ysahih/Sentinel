@@ -8,6 +8,9 @@ from httpx import ASGITransport, AsyncClient
 from app.core.config import Settings
 from app.main import create_app
 
+# Tests never read a developer's .env: its tokens and roles would change what they check.
+Settings.model_config["env_file"] = None
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PACKS_DIR = REPO_ROOT / "packs"
 FIXTURE_PACKS_DIR = REPO_ROOT / "tests" / "fixtures" / "packs"

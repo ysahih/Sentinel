@@ -1,6 +1,7 @@
 import json
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -13,6 +14,7 @@ from app.llm.base import Message
 from app.llm.factory import Providers
 from app.llm.fake import HashEmbedding, ScriptedChat
 from app.main import create_app
+from integrations.n8n.envfile import prepare, read_env
 from tests.conftest import FIXTURE_PACKS_DIR
 from tests.fakes import grounded_responder
 
@@ -46,13 +48,15 @@ def respond(messages: Sequence[Message], schema: dict[str, Any] | None) -> str:
 
 
 @asynccontextmanager
-async def secured(url: str, **overrides: Any) -> AsyncIterator[AsyncClient]:
+async def secured(
+    url: str, tokens: Sequence[ApiToken] = TOKENS, **overrides: Any
+) -> AsyncIterator[AsyncClient]:
     app = create_app(
         Settings(
             env="test",
             database_url=url,
             packs_dirs=[FIXTURE_PACKS_DIR],
-            api_tokens=TOKENS,
+            api_tokens=list(tokens),
             **overrides,
         ),
         providers=Providers(chat=ScriptedChat(responder=respond), embedder=HashEmbedding(1024)),
@@ -128,6 +132,34 @@ async def test_only_approvers_approve_and_the_reviewer_is_recorded(
         done = (await api.post(approval, json=body, headers=bearer("approver"))).json()
         step = next(s for s in done["steps"] if s["kind"] == "approval")
         assert step["input"] == {"approved": True, "comment": "fine", "reviewer": "approver"}
+
+
+async def test_n8n_tokens_relay_approvals_only_with_the_approver_one(
+    postgres_url: str, db_session: AsyncSession, tmp_path: Path
+) -> None:
+    """The tokens `make n8n-up` creates: the operator one cannot approve, the approver one is
+    recorded as the reviewer."""
+    env_path = tmp_path / ".env"
+    example = tmp_path / ".env.example"
+    example.write_text("")
+    prepare(env_path, example)
+    env = read_env(env_path)
+    tokens = [ApiToken.model_validate(t) for t in json.loads(env["SENTINEL_API_TOKENS"])]
+    operator = {"Authorization": f"Bearer {env['N8N_SENTINEL_OPERATOR_TOKEN']}"}
+    approver = {"Authorization": f"Bearer {env['N8N_SENTINEL_APPROVER_TOKEN']}"}
+    async with secured(postgres_url, tokens) as api:
+        start = {"task": "raise an alert", "wait": True}
+        run = (await api.post("/packs/dummy/agent/runs", json=start, headers=operator)).json()
+        assert run["status"] == "awaiting_approval"
+
+        approval = f"/agent/runs/{run['id']}/approval"
+        body = {"approved": True, "comment": "Approved from the chat link", "wait": True}
+        assert (await api.post(approval, json=body)).status_code == 401
+        assert (await api.post(approval, json=body, headers=operator)).status_code == 403
+        done = (await api.post(approval, json=body, headers=approver)).json()
+        step = next(s for s in done["steps"] if s["kind"] == "approval")
+        assert step["input"]["reviewer"] == "n8n-approver"
+        assert done["status"] == "completed"
 
 
 async def test_rate_limit_returns_retry_after(postgres_url: str, db_session: AsyncSession) -> None:
