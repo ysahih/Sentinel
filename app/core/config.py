@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     anonymous_role: Role | Literal["none"] | None = None
     rate_limit_per_minute: int = Field(default=30, ge=0)
 
+    privacy_masking: Literal["auto", "always", "never"] = "auto"
+    retention_runs_days: int | None = Field(default=None, ge=1)
+    retention_jobs_days: int | None = Field(default=None, ge=1)
+
     webhook_secret: SecretStr | None = Field(default=None, repr=False)
     webhook_tolerance_s: int = Field(default=300, ge=1)
 
@@ -102,6 +106,12 @@ class Settings(BaseSettings):
     @classmethod
     def _anonymous_role(cls, value: object) -> object:
         """An empty value, as Docker Compose passes an unset variable, means not set."""
+        return None if value == "" else value
+
+    @field_validator("retention_runs_days", "retention_jobs_days", mode="before")
+    @classmethod
+    def _retention(cls, value: object) -> object:
+        """An empty value keeps the data until it is erased."""
         return None if value == "" else value
 
     @field_validator("webhook_secret", mode="before")

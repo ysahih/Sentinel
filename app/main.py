@@ -11,7 +11,7 @@ from starlette.types import Receive, Scope, Send
 
 from app import __version__
 from app.agent.tools import CORE_TOOL_NAMES
-from app.api import agent, alerts, auth, chat, documents, health, jobs, packs, webhooks
+from app.api import agent, alerts, auth, chat, documents, health, jobs, packs, privacy, webhooks
 from app.api.security import SecurityHeaders
 from app.api.web import mount_web
 from app.core.auth import RateLimiter, authenticate
@@ -68,6 +68,7 @@ def create_app(
     app.include_router(auth.router)
     app.include_router(packs.router)
     app.include_router(documents.router)
+    app.include_router(privacy.router)
     app.include_router(chat.router)
     app.include_router(agent.router)
     app.include_router(webhooks.router)

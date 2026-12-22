@@ -9,6 +9,7 @@ from app.llm.gemini import GEMINI_BASE_URL, GeminiChat, GeminiEmbedding
 from app.llm.http import JsonHttpClient
 from app.llm.limits import RequestQueue
 from app.llm.ollama import OllamaChat, OllamaEmbedding
+from app.privacy.masking import MaskedChat, MaskedEmbedding
 
 
 class ProviderConfigError(AppError):
@@ -24,6 +25,13 @@ class Providers:
     async def aclose(self) -> None:
         for close in self.closers:
             await close()
+
+
+def _masks(settings: Settings, provider: str) -> bool:
+    """``auto`` masks for providers outside the deployment and leaves local models alone."""
+    if settings.privacy_masking == "auto":
+        return provider == "gemini"
+    return settings.privacy_masking == "always"
 
 
 def build_providers(settings: Settings) -> Providers:
@@ -66,4 +74,8 @@ def build_providers(settings: Settings) -> Providers:
         chat = OllamaChat(
             ollama, settings.chat_model, settings.ollama_num_ctx, settings.ollama_num_predict
         )
+    if _masks(settings, settings.embedding_provider):
+        embedder = MaskedEmbedding(embedder)
+    if _masks(settings, settings.llm_provider):
+        chat = MaskedChat(chat)
     return Providers(chat=chat, embedder=embedder, closers=closers)

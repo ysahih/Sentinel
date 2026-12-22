@@ -91,4 +91,4 @@ These are known gaps, left to the deployment or to later work:
 - **Static tokens.** Tokens do not expire. Revoking one means editing the configuration and restarting.
 - **Browser storage.** A token in `sessionStorage` can be read by any script running on the page. The CSP allows only the app's own scripts, which limits this risk but does not remove it.
 - **Paraphrased leaks.** The disclosure check matches exact word runs, so a model that paraphrases its instructions is not caught.
-- **Audit trail.** Agent runs record every step and who approved it. Other changes are not attributed to a caller: ingestion writes a log line, but deletions and alert status changes leave no record of who made them.
+- **Audit trail.** Agent runs record every step and who approved it. Other changes are not attributed to a caller: ingestion writes a log line, and [erasures](rgpd.md) record who asked for them, but plain deletions and alert status changes leave no record of who made them.

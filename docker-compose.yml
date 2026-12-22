@@ -25,6 +25,9 @@ services:
       SENTINEL_WEBHOOK_SECRET: ${SENTINEL_WEBHOOK_SECRET:-}
       SENTINEL_API_TOKENS: ${SENTINEL_API_TOKENS:-[]}
       SENTINEL_ANONYMOUS_ROLE: ${SENTINEL_ANONYMOUS_ROLE:-}
+      SENTINEL_PRIVACY_MASKING: ${SENTINEL_PRIVACY_MASKING:-auto}
+      SENTINEL_RETENTION_RUNS_DAYS: ${SENTINEL_RETENTION_RUNS_DAYS:-}
+      SENTINEL_RETENTION_JOBS_DAYS: ${SENTINEL_RETENTION_JOBS_DAYS:-}
       # n8n's MCP client reaches the API as http://api:8000 (docs/integrations/n8n.md).
       SENTINEL_MCP_ALLOWED_HOSTS: '${SENTINEL_MCP_ALLOWED_HOSTS:-["127.0.0.1","127.0.0.1:*","localhost","localhost:*","[::1]:*","api:*"]}'
     extra_hosts:
@@ -49,6 +52,9 @@ services:
       # Not SENTINEL_OLLAMA_URL: in .env that names localhost, which is the container itself here.
       SENTINEL_OLLAMA_URL: ${COMPOSE_OLLAMA_URL:-http://host.docker.internal:11434}
       SENTINEL_WATCH_DIR: /inbox
+      SENTINEL_PRIVACY_MASKING: ${SENTINEL_PRIVACY_MASKING:-auto}
+      SENTINEL_RETENTION_RUNS_DAYS: ${SENTINEL_RETENTION_RUNS_DAYS:-}
+      SENTINEL_RETENTION_JOBS_DAYS: ${SENTINEL_RETENTION_JOBS_DAYS:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

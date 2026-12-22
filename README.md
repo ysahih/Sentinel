@@ -33,7 +33,7 @@ flowchart LR
     A & G --> API[REST API, web UI, MCP]
 ```
 
-Documentation: [writing a pack](docs/writing-a-pack.md), [n8n automations](docs/integrations/n8n.md), [security](docs/security.md), [deployment](docs/deploy.md), [evaluation results](docs/evals.md) and [method](docs/evals-method.md), and the architecture decisions in [docs/adr](docs/adr/).
+Documentation: [writing a pack](docs/writing-a-pack.md), [n8n automations](docs/integrations/n8n.md), [security](docs/security.md), [personal data](docs/rgpd.md) (French), [deployment](docs/deploy.md), [evaluation results](docs/evals.md) and [method](docs/evals-method.md), and the architecture decisions in [docs/adr](docs/adr/).
 
 ## Local development
 
@@ -158,6 +158,14 @@ Other controls:
 - `pip-audit` and `npm audit` in CI.
 
 The threat model and the known gaps are in [docs/security.md](docs/security.md).
+
+## Personal data (GDPR)
+
+- **Masking.** With a hosted model, emails, phone numbers, IBANs, French social security numbers and card numbers are replaced by placeholders before the request and restored in the answer. Citations are still verified against the real text. Local models see the original, because nothing leaves the deployment.
+- **Access and erasure.** Find every document and agent run that mentions a person, then erase a document with all its copies in one transaction. The receipt names no one, and the same file is refused afterwards.
+- **Retention.** Finished agent runs and jobs can expire after a set number of days.
+
+Names and postal addresses are not detected. The guide for deployments in France is in French: [docs/rgpd.md](docs/rgpd.md). Design notes: [ADR 0007](docs/adr/0007-privacy.md).
 
 ## Evaluation
 
