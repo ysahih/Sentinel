@@ -35,7 +35,9 @@ jobs:
         with:
           node-version: 22
       - run: uv export --frozen --no-dev --no-hashes --no-emit-project -o requirements.txt
-      - run: uvx pip-audit --strict -r requirements.txt
+      # CVE-2026-137940 (pillow ImageMath divide/modulo): no fixed release yet, and nothing here
+      # calls ImageMath (pillow comes in through pdfplumber). Remove once pillow ships a fix.
+      - run: uvx pip-audit --strict -r requirements.txt --ignore-vuln CVE-2026-137940
       - run: npm audit --audit-level=moderate
         working-directory: web
 

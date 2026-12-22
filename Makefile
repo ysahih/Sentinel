@@ -25,7 +25,7 @@ cov:
 	uv run pytest --cov --cov-report=term --cov-report=xml
 
 audit:
-	uv export --frozen --no-dev --no-hashes --no-emit-project | uvx pip-audit --strict -r /dev/stdin
+	uv export --frozen --no-dev --no-hashes --no-emit-project | uvx pip-audit --strict -r /dev/stdin --ignore-vuln CVE-2026-137940  # see ci.yml
 	cd web && npm audit --audit-level=moderate
 
 up:
