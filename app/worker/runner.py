@@ -20,10 +20,12 @@ from app.ingestion.loaders import EXTENSIONS
 from app.ingestion.pipeline import Ingestor
 from app.llm.factory import Providers
 from app.packs.registry import PackRegistry
+from app.privacy.records import purge_expired
 from app.processing import process_document
 from app.worker import queue
 
 logger = logging.getLogger(__name__)
+PURGE_INTERVAL_S = 3600.0
 
 
 @dataclass
@@ -212,6 +214,23 @@ class Worker:
             with suppress(TimeoutError):
                 await asyncio.wait_for(stop.wait(), self._settings.watch_interval_s)
 
+    async def _purge(self, stop: asyncio.Event) -> None:
+        settings = self._settings
+        while not stop.is_set():
+            try:
+                async with self._sessionmaker() as session:
+                    counts = await purge_expired(
+                        session,
+                        runs_days=settings.retention_runs_days,
+                        jobs_days=settings.retention_jobs_days,
+                    )
+                if any(counts.values()):
+                    logger.info("expired records deleted", extra=counts)
+            except Exception:
+                logger.exception("retention purge failed")
+            with suppress(TimeoutError):
+                await asyncio.wait_for(stop.wait(), PURGE_INTERVAL_S)
+
     async def run(self, stop: asyncio.Event) -> None:
         """Run until ``stop`` is set; a job in progress finishes first."""
         tasks = [
@@ -219,6 +238,8 @@ class Worker:
         ]
         if self.watcher is not None:
             tasks.append(asyncio.create_task(self._watch(stop)))
+        if self._settings.retention_runs_days or self._settings.retention_jobs_days:
+            tasks.append(asyncio.create_task(self._purge(stop)))
         logger.info(
             "worker started",
             extra={

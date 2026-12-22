@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ProviderUnavailableError, ValidationFailedError
 from app.db.models import Chunk as ChunkRow
-from app.db.models import Document, DocumentFile
+from app.db.models import Document, DocumentFile, Erasure
 from app.ingestion.chunking import Chunk, chunk_document
 from app.ingestion.extraction import extract_fields
 from app.ingestion.loaders import LoadedDocument, load_document
@@ -66,6 +66,12 @@ class Ingestor:
                 f"expected one of {sorted(declared)}"
             )
         content_hash = hashlib.sha256(content).hexdigest()
+        if await self._session.scalar(
+            select(Erasure.id).where(
+                Erasure.pack == pack.name, Erasure.content_hash == content_hash
+            )
+        ):
+            raise ValidationFailedError("this file was erased on request and cannot be added again")
         existing = await self._session.scalar(
             select(Document).where(Document.pack == pack.name, Document.source_name == filename)
         )

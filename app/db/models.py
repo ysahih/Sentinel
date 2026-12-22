@@ -209,3 +209,21 @@ class Job(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class Erasure(Base):
+    """Proof that a document was erased, and the reason it cannot come back.
+
+    Holds no personal data: the file name is left out because it often contains one.
+    """
+
+    __tablename__ = "erasures"
+    __table_args__ = (UniqueConstraint("pack", "content_hash"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    pack: Mapped[str] = mapped_column(String(64), index=True)
+    document_id: Mapped[uuid.UUID] = mapped_column()
+    content_hash: Mapped[str] = mapped_column(String(64))
+    erased: Mapped[dict[str, int]] = mapped_column(JSONB)
+    requested_by: Mapped[str] = mapped_column(String(128))
+    erased_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
