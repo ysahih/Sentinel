@@ -126,9 +126,26 @@ test("pages load without console errors, including CSP violations", async ({ pag
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  for (const section of ["ask", "documents", "agent", "alerts"]) {
+  for (const section of ["ask", "documents", "agent", "alerts", "insights"]) {
     await page.goto(`/ui/it-ops/${section}`);
     await page.waitForLoadState("networkidle");
   }
   expect(errors).toEqual([]);
+});
+
+test("insights count the runs and decisions made so far", async ({ page }) => {
+  const approval = await startTask(page);
+  await approval.getByRole("button", { name: "Approve and run" }).click();
+  await expect(page.locator(".run-header .status")).toHaveText("Completed");
+
+  await page.getByRole("link", { name: "Insights" }).click();
+  const tile = (label: string) => page.locator(".tile").filter({ hasText: label });
+  await expect(tile("Runs completed")).toContainText(/\d+ of \d+ finished runs/);
+  await expect(tile("Actions approved")).toContainText(/[1-9]\d* approved/);
+  await expect(page.getByRole("heading", { name: "Agent runs per day" })).toBeVisible();
+  await page.getByText("Show the numbers").click();
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(2);
+
+  await page.getByRole("button", { name: "30 days" }).click();
+  await expect(page.getByRole("button", { name: "30 days" })).toHaveAttribute("aria-pressed", "true");
 });
