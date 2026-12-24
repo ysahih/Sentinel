@@ -7,6 +7,7 @@ import { AgentPage } from "./pages/Agent";
 import { AlertsPage } from "./pages/Alerts";
 import { AskPage } from "./pages/Ask";
 import { DocumentsPage } from "./pages/Documents";
+import { InsightsPage } from "./pages/Insights";
 import { SessionContext, useMe } from "./session";
 
 export function App() {
@@ -132,6 +133,7 @@ const SECTIONS = [
   { path: "documents", label: "Documents" },
   { path: "agent", label: "Agent" },
   { path: "alerts", label: "Alerts" },
+  { path: "insights", label: "Insights" },
 ];
 
 function Shell({ packs, onSignOut }: { packs: PackSummary[]; onSignOut: () => void }) {
@@ -177,6 +179,7 @@ function Shell({ packs, onSignOut }: { packs: PackSummary[]; onSignOut: () => vo
           <Route path="agent" element={<AgentPage pack={pack} />} />
           <Route path="agent/:runId" element={<AgentPage pack={pack} />} />
           <Route path="alerts" element={<AlertsPage pack={pack} />} />
+          <Route path="insights" element={<InsightsPage pack={pack} />} />
           <Route path="*" element={<Navigate to="ask" replace />} />
         </Routes>
       </main>

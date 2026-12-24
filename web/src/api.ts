@@ -121,6 +121,23 @@ export type Alert = {
   created_at: string;
 };
 
+export type Insights = {
+  days: number;
+  agent: {
+    runs: number;
+    completed: number;
+    failed: number;
+    awaiting_approval: number;
+    grounded: number;
+    median_model_ms: number | null;
+    tokens: number;
+  };
+  reviews: { approved: number; rejected: number };
+  alerts: { raised: number; resolved: number; open_by_severity: Record<string, number> };
+  documents: { total: number; added: number; extraction_failed: number };
+  daily: { day: string; completed: number; failed: number; unfinished: number }[];
+};
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -187,6 +204,8 @@ export const api = {
   decide: (id: string, approved: boolean, comment?: string) =>
     request<Run>(`/agent/runs/${id}/approval`, json({ approved, comment })),
   alerts: (pack: string) => request<Alert[]>(`/packs/${pack}/alerts`),
+  insights: (pack: string, days: number) =>
+    request<Insights>(`/packs/${pack}/insights?days=${days}`),
   setAlertStatus: (id: string, status: Alert["status"]) =>
     request<Alert>(`/alerts/${id}`, {
       method: "PATCH",
