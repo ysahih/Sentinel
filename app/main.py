@@ -11,7 +11,19 @@ from starlette.types import Receive, Scope, Send
 
 from app import __version__
 from app.agent.tools import CORE_TOOL_NAMES
-from app.api import agent, alerts, auth, chat, documents, health, jobs, packs, privacy, webhooks
+from app.api import (
+    agent,
+    alerts,
+    auth,
+    chat,
+    documents,
+    health,
+    insights,
+    jobs,
+    packs,
+    privacy,
+    webhooks,
+)
 from app.api.security import SecurityHeaders
 from app.api.web import mount_web
 from app.core.auth import RateLimiter, authenticate
@@ -74,6 +86,7 @@ def create_app(
     app.include_router(webhooks.router)
     app.include_router(jobs.router)
     app.include_router(alerts.router)
+    app.include_router(insights.router)
     mount_web(app, settings.web_dist_dir)
     if settings.mcp_http_enabled:
         app.router.routes.append(Route("/mcp", endpoint=_McpEndpoint(app)))

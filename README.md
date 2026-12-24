@@ -70,6 +70,7 @@ The API serves the interface at <http://localhost:8000/ui/> once it is built (`m
 - **Documents**: upload PDF, DOCX or Markdown files and see the fields extracted from them.
 - **Agent**: start a task, follow each step, and approve or reject proposed actions.
 - **Alerts**: acknowledge or resolve alerts raised by rules or by approved agent actions.
+- **Insights**: over 7, 30 or 90 days, the share of agent runs that complete, answers backed by evidence, actions a person approved or rejected, median model time, and open alerts. The same numbers come from `GET /packs/<pack>/insights?days=30`, which returns counts only.
 
 For development, `make web-dev` serves it with hot reload on port 5173 and proxies API calls to port 8000. Browser tests (`make e2e`, Playwright) start their own backend with a scripted model and a separate `sentinel_e2e` database, so they need Postgres but no model.
 
